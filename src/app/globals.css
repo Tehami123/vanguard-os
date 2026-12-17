@@ -1,8 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #050608;
+  --foreground: #f8fafc;
+  --surface: #0b0d12;
+  --vg-bg: #050608;
+  --vg-fg: #f8fafc;
+  --vg-muted: #94a3b8;
+  --vg-card-bg: #0b0d12;
+  --vg-card-subtle: #11151e;
+  --vg-border: rgba(255, 255, 255, 0.11);
+  --vg-badge-bg: rgba(16, 185, 129, 0.12);
+  --vg-badge-fg: #34d399;
+  --vg-nav-bg: rgba(5, 6, 8, 0.82);
 }
 
 @theme inline {
@@ -12,15 +22,69 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  background-color: #050608;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Institutional range input styling */
+input[type="range"].vanguard-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].vanguard-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+input[type="range"].vanguard-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  width: 16px;
+  border-radius: 2px;
+  background: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 3px #0f1115, 0 2px 8px rgba(0, 0, 0, 0.6);
+  margin-top: -6px;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+input[type="range"].vanguard-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.08);
+  background: #ffffff;
+}
+
+input[type="range"].vanguard-slider:focus-visible {
+  outline: none;
+}
+
+input[type="range"].vanguard-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px #09090b, 0 0 0 4px #10b981;
+}
+
+input[type="range"].vanguard-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+input[type="range"].vanguard-slider::-moz-range-thumb {
+  height: 16px;
+  width: 16px;
+  border-radius: 2px;
+  background: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 3px #0f1115, 0 2px 8px rgba(0, 0, 0, 0.6);
 }
