@@ -39,4 +39,27 @@ describe("finance ledger", () => {
     expect(validHash).toHaveLength(64);
     expect(tamperedHash).not.toBe(validHash);
   });
+
+  it("hashes equivalent JSONB payloads consistently despite key ordering", () => {
+    const first = {
+      organizationId: "org-1",
+      sequence: 1,
+      actorId: "actor-1",
+      action: "TEST",
+      entityType: "invoice",
+      entityId: "entity-1",
+      diffJson: { amountMinor: "1250", details: { vendor: "Acme", invoice: "INV-1" } },
+    };
+    const reordered = {
+      organizationId: "org-1",
+      sequence: 1,
+      actorId: "actor-1",
+      action: "TEST",
+      entityType: "invoice",
+      entityId: "entity-1",
+      diffJson: { details: { invoice: "INV-1", vendor: "Acme" }, amountMinor: "1250" },
+    };
+
+    expect(calculateAuditHash(GENESIS_HASH, first)).toBe(calculateAuditHash(GENESIS_HASH, reordered));
+  });
 });

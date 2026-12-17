@@ -13,6 +13,8 @@
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
+    "@neon/config": "^1.16.0",
+    "@neon/env": "^2.1.27",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@xyflow/react": "^13.1.0",

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   auditLogs,
@@ -49,10 +49,38 @@ export type AuditPayload = {
   diffJson: unknown;
 };
 
+export type FinanceTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
 export const GENESIS_HASH = "0".repeat(64);
 
+function canonicalizeAuditValue(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(canonicalizeAuditValue);
+  }
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  if (value !== null && typeof value === "object") {
+    const source = value as Record<string, unknown>;
+    const canonical: Record<string, unknown> = {};
+    for (const key of Object.keys(source).sort()) {
+      canonical[key] = canonicalizeAuditValue(source[key]);
+    }
+    return canonical;
+  }
+  return value;
+}
+
 export function serializeAuditPayload(payload: AuditPayload): string {
-  return JSON.stringify(payload);
+  return JSON.stringify({
+    organizationId: payload.organizationId,
+    sequence: payload.sequence,
+    actorId: payload.actorId,
+    action: payload.action,
+    entityType: payload.entityType,
+    entityId: payload.entityId,
+    diffJson: canonicalizeAuditValue(payload.diffJson),
+  });
 }
 
 export function calculateAuditHash(prevHash: string, payload: AuditPayload): string;
@@ -66,7 +94,47 @@ export function computeAuditHash(prevHash: string, payload: AuditPayload): strin
   return calculateAuditHash(prevHash, payload);
 }
 
-export async function postJournalEntry(input: PostJournalEntryInput) {
+export async function appendAuditLog(
+  tx: FinanceTransaction,
+  payload: Omit<AuditPayload, "sequence">,
+) {
+  await tx.execute(sql`select pg_advisory_xact_lock(0, hashtext(${payload.organizationId}))`);
+  const [previous] = await tx
+    .select()
+    .from(auditLogs)
+    .where(eq(auditLogs.organizationId, payload.organizationId))
+    .orderBy(desc(auditLogs.sequence))
+    .limit(1);
+
+  const sequence = previous ? previous.sequence + 1 : 1;
+  const prevHash = previous?.currentHash ?? GENESIS_HASH;
+  const sequencedPayload: AuditPayload = {
+    organizationId: payload.organizationId,
+    sequence,
+    actorId: payload.actorId,
+    action: payload.action,
+    entityType: payload.entityType,
+    entityId: payload.entityId,
+    diffJson: payload.diffJson,
+  };
+  const currentHash = calculateAuditHash(prevHash, sequencedPayload);
+
+  const [row] = await tx
+    .insert(auditLogs)
+    .values({
+      ...sequencedPayload,
+      prevHash,
+      currentHash,
+    })
+    .returning();
+
+  return row;
+}
+
+export async function postJournalEntry(
+  input: PostJournalEntryInput,
+  transaction?: FinanceTransaction,
+) {
   if (input.actorRole && input.actorRole !== "OWNER" && input.actorRole !== "FINANCE_APPROVER") {
     throw new Error("Only OWNER or FINANCE_APPROVER members may post journal entries");
   }
@@ -90,7 +158,7 @@ export async function postJournalEntry(input: PostJournalEntryInput) {
     throw new UnbalancedLedgerError();
   }
 
-  return db.transaction(async (tx) => {
+  const postWithTransaction = async (tx: FinanceTransaction) => {
     const [existing] = await tx
       .select()
       .from(journalEntries)
@@ -130,15 +198,6 @@ export async function postJournalEntry(input: PostJournalEntryInput) {
       })))
       .returning();
 
-    const [previous] = await tx
-      .select()
-      .from(auditLogs)
-      .where(eq(auditLogs.organizationId, input.organizationId))
-      .orderBy(desc(auditLogs.sequence))
-      .limit(1);
-
-    const sequence = previous ? previous.sequence + 1 : 1;
-    const prevHash = previous?.currentHash ?? GENESIS_HASH;
     const diffJson = {
       reference: input.reference,
       description: input.description,
@@ -146,30 +205,21 @@ export async function postJournalEntry(input: PostJournalEntryInput) {
       debitMinor: debitTotal.toString(),
       creditMinor: creditTotal.toString(),
     };
-    const payload: AuditPayload = {
+    await appendAuditLog(tx, {
       organizationId: input.organizationId,
-      sequence,
       actorId: input.actorId,
       action: "POST_JOURNAL_ENTRY",
       entityType: "journal_entry",
       entityId: entry.id,
       diffJson,
-    };
-    const currentHash = calculateAuditHash(prevHash, payload);
-    await tx.insert(auditLogs).values({
-      organizationId: input.organizationId,
-      sequence,
-      prevHash,
-      currentHash,
-      actorId: input.actorId,
-      action: payload.action,
-      entityType: payload.entityType,
-      entityId: payload.entityId,
-      diffJson,
     });
 
     return { entry, lines };
-  });
+  };
+
+  return transaction
+    ? postWithTransaction(transaction)
+    : db.transaction(postWithTransaction);
 }
 
 export async function verifyAuditChain(organizationId: string): Promise<{

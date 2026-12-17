@@ -20,6 +20,17 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Finance workspace
+
+The finance workspace routes are `/ap-reconciliation`, `/treasury`, `/ledger`, and `/audit`.
+To run them against the seeded organization, configure `DATABASE_URL` in `.env.local`, then
+apply the Drizzle schema and seed the database:
+
+```bash
+npm run db:push
+npm run db:seed
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

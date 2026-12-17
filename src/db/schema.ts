@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
@@ -143,7 +144,7 @@ export const invoiceLineItems = pgTable("invoice_line_items", {
   quantity: integer("quantity").notNull(),
   unitPriceMinor: bigint("unit_price_minor", { mode: "bigint" }).notNull(),
   totalMinor: bigint("total_minor", { mode: "bigint" }).notNull(),
-  varianceMinor: bigint("variance_minor", { mode: "bigint" }).notNull().default(0n),
+  varianceMinor: bigint("variance_minor", { mode: "bigint" }).notNull().default(sql`0`),
   violationReason: text("violation_reason"),
 }, (table) => [index("invoice_lines_invoice_idx").on(table.invoiceId)]);
 

@@ -1,5 +1,6 @@
-import { inArray } from "drizzle-orm";
-import { db } from "./index";
+import { eq } from "drizzle-orm";
+import { closeDb, db } from "./index";
+import { calculateAuditHash } from "../server/finance/ledger";
 import {
   accounts,
   auditLogs,
@@ -27,7 +28,8 @@ function uuid(prefix: number, index: number): string {
 
 async function seed(): Promise<void> {
   await db.transaction(async (tx) => {
-    await tx.delete(organizations).where(inArray(organizations.id, [ORG_ID]));
+    await tx.delete(journalEntries).where(eq(journalEntries.organizationId, ORG_ID));
+    await tx.delete(organizations).where(eq(organizations.id, ORG_ID));
 
     await tx.insert(organizations).values({
       id: ORG_ID,
@@ -154,7 +156,7 @@ async function seed(): Promise<void> {
       ]);
 
       const diffJson = { reference: `HIST-${String(index + 1).padStart(4, "0")}`, debitMinor: amount.toString(), creditMinor: amount.toString() };
-      const payload = JSON.stringify({
+      const payload = {
         organizationId: ORG_ID,
         sequence: index + 1,
         actorId: OWNER_ID,
@@ -162,8 +164,8 @@ async function seed(): Promise<void> {
         entityType: "journal_entry",
         entityId: entryId,
         diffJson,
-      });
-      const currentHash = (await import("node:crypto")).createHash("sha256").update(`${prevHash}:${payload}`).digest("hex");
+      };
+      const currentHash = calculateAuditHash(prevHash, payload);
       await tx.insert(auditLogs).values({
         organizationId: ORG_ID,
         sequence: index + 1,
@@ -181,7 +183,18 @@ async function seed(): Promise<void> {
   console.log("Seeded Acme Global Logistics");
 }
 
-seed().catch((error: unknown) => {
+async function main(): Promise<void> {
+  try {
+    await seed();
+  } catch (error: unknown) {
+    console.error(error);
+    process.exitCode = 1;
+  } finally {
+    await closeDb();
+  }
+}
+
+void main().catch((error: unknown) => {
   console.error(error);
   process.exitCode = 1;
 });
