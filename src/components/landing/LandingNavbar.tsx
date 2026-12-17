@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Monitor, Moon, PanelRight, Sun } from "lucide-react";
 import { useLenis } from "lenis/react";
+import { usePrefersReducedMotion } from "./SmoothScrollProvider";
 import { type NavThemeMode, type ThemePreference } from "./types";
 
 interface LandingNavbarProps {
@@ -15,13 +17,22 @@ interface LandingNavbarProps {
 interface NavLinkItem {
   label: string;
   href: string;
+  sectionId: string;
 }
 
 const NAV_LINKS: readonly NavLinkItem[] = [
-  { label: "Global Network", href: "#global-network" },
-  { label: "Workflows", href: "#how-it-helps" },
-  { label: "Architecture", href: "#platform" },
-  { label: "ROI Calculator", href: "#roi-calculator" },
+  {
+    label: "Global Network",
+    href: "#global-network",
+    sectionId: "global-network",
+  },
+  { label: "Workflows", href: "#how-it-helps", sectionId: "how-it-helps" },
+  { label: "Architecture", href: "#platform", sectionId: "platform" },
+  {
+    label: "ROI Calculator",
+    href: "#roi-calculator",
+    sectionId: "roi-calculator",
+  },
 ];
 
 function ThemeModeIcon({ preference }: { preference: ThemePreference }) {
@@ -42,7 +53,36 @@ export function LandingNavbar({
   onOpenSidebar,
 }: LandingNavbarProps) {
   const lenis = useLenis();
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const [activeSectionId, setActiveSectionId] =
+    useState<string>("global-network");
   const isLight = themeMode === "light";
+
+  useEffect(() => {
+    const elements = NAV_LINKS.map((item) =>
+      document.getElementById(item.sectionId),
+    ).filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveSectionId(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: "-25% 0px -55% 0px",
+        threshold: [0.05, 0.25, 0.5],
+      },
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   const handleAnchorClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -50,29 +90,35 @@ export function LandingNavbar({
   ) => {
     if (!href.startsWith("#")) return;
     const target = document.querySelector(href);
-    if (target instanceof HTMLElement && lenis) {
-      e.preventDefault();
+    if (!(target instanceof HTMLElement)) return;
+    e.preventDefault();
+    if (lenis) {
       lenis.scrollTo(target, { offset: -64, duration: 1.05 });
+    } else {
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
     }
   };
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b backdrop-blur-md transition-colors duration-300 ${
-        isLight
-          ? "border-slate-200/90 bg-[#F8FAFC]/88 text-[#090D16]"
-          : "border-white/10 bg-[#06070A]/86 text-[#F8FAFC]"
-      }`}
+      style={{
+        backgroundColor: "var(--vg-nav-bg)",
+        borderColor: "var(--vg-border)",
+        color: "var(--vg-fg)",
+      }}
+      className="sticky top-0 z-50 border-b backdrop-blur-md transition-colors duration-300"
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link href="/" className="group flex items-center gap-3">
           <div
-            className={`flex h-8 w-8 items-center justify-center rounded border transition-colors duration-300 ${
-              isLight
-                ? "border-slate-200 bg-white text-[#090D16]"
-                : "border-white/15 bg-[#0E1117] text-[#F8FAFC]"
-            }`}
+            style={{
+              borderColor: "var(--vg-border)",
+              backgroundColor: "var(--vg-card-bg)",
+            }}
+            className="flex h-8 w-8 items-center justify-center rounded border transition-colors duration-300"
           >
             <svg
               viewBox="0 0 24 24"
@@ -100,7 +146,7 @@ export function LandingNavbar({
                 Vanguard OS
               </span>
               <span
-                className={`hidden items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider sm:inline-flex ${
+                className={`hidden items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider transition-colors duration-300 sm:inline-flex ${
                   isLight
                     ? "border-emerald-600/25 bg-emerald-500/10 text-emerald-700"
                     : "border-emerald-500/25 bg-emerald-500/10 text-emerald-400"
@@ -111,34 +157,46 @@ export function LandingNavbar({
               </span>
             </div>
             <span
-              className={`hidden text-[11px] sm:block ${
-                isLight ? "text-[#475569]" : "text-[#94A3B8]"
-              }`}
+              style={{ color: "var(--vg-muted)" }}
+              className="hidden text-[11px] sm:block"
             >
               Spend &amp; AP Control
             </span>
           </div>
         </Link>
 
-        {/* Desktop Links */}
+        {/* Desktop Links with Active Section Indicator */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-7 lg:flex"
+          className="hidden items-center gap-1 lg:flex"
         >
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={(e) => handleAnchorClick(e, item.href)}
-              className={`text-xs font-medium uppercase tracking-wider transition-colors ${
-                isLight
-                  ? "text-[#475569] hover:text-[#090D16]"
-                  : "text-[#94A3B8] hover:text-[#F8FAFC]"
-              }`}
-            >
-              {item.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((item) => {
+            const isActive = activeSectionId === item.sectionId;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={(e) => handleAnchorClick(e, item.href)}
+                aria-current={isActive ? "location" : undefined}
+                className={`relative rounded-md px-3 py-1.5 text-xs font-medium uppercase tracking-wider transition-colors duration-200 ${
+                  isActive
+                    ? isLight
+                      ? "bg-slate-900/[0.05] text-[#090D16]"
+                      : "bg-white/[0.07] text-[#F8FAFC]"
+                    : isLight
+                      ? "text-[#475569] hover:text-[#090D16]"
+                      : "text-[#94A3B8] hover:text-[#F8FAFC]"
+                }`}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  {isActive && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  )}
+                  {item.label}
+                </span>
+              </a>
+            );
+          })}
         </nav>
 
         {/* Theme + Menu + Primary CTA */}
@@ -148,10 +206,14 @@ export function LandingNavbar({
             onClick={onCycleThemePreference}
             title={`Theme mode: ${themePreference} (click to switch)`}
             aria-label={`Switch theme mode (currently ${themePreference})`}
+            style={{
+              borderColor: "var(--vg-border)",
+              backgroundColor: "var(--vg-card-bg)",
+            }}
             className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition-colors duration-200 ${
               isLight
-                ? "border-slate-200 bg-white text-[#475569] hover:border-slate-300 hover:text-[#090D16]"
-                : "border-white/10 bg-[#0E1117] text-[#94A3B8] hover:border-white/25 hover:text-[#F8FAFC]"
+                ? "text-[#475569] hover:border-slate-300 hover:text-[#090D16]"
+                : "text-[#94A3B8] hover:border-white/25 hover:text-[#F8FAFC]"
             }`}
           >
             <ThemeModeIcon preference={themePreference} />
@@ -164,10 +226,13 @@ export function LandingNavbar({
             type="button"
             onClick={onOpenSidebar}
             aria-label="Open navigation drawer"
+            style={{
+              borderColor: "var(--vg-border)",
+              backgroundColor: "var(--vg-card-bg)",
+              color: "var(--vg-fg)",
+            }}
             className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-200 ${
-              isLight
-                ? "border-slate-200 bg-white text-[#090D16] hover:border-slate-300"
-                : "border-white/10 bg-[#0E1117] text-[#F8FAFC] hover:border-white/25"
+              isLight ? "hover:border-slate-300" : "hover:border-white/25"
             }`}
           >
             <PanelRight className="h-3.5 w-3.5 text-emerald-500" />

@@ -78,27 +78,47 @@ export function LandingSidebar3D({
 
   useEffect(() => {
     if (!open) return;
+
+    lenis?.stop();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose]);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+      lenis?.start();
+    };
+  }, [open, onClose, lenis]);
 
   const handleJump = (
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string,
   ) => {
     const target = document.querySelector(href);
-    if (target instanceof HTMLElement && lenis) {
-      e.preventDefault();
+    if (!(target instanceof HTMLElement)) {
       onClose();
-      lenis.scrollTo(target, { offset: -64, duration: 1.05 });
-    } else {
-      onClose();
+      return;
     }
+    e.preventDefault();
+    onClose();
+
+    requestAnimationFrame(() => {
+      if (lenis) {
+        lenis.start();
+        lenis.scrollTo(target, { offset: -64, duration: 1.05 });
+      } else {
+        target.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+        });
+      }
+    });
   };
 
   return (
@@ -126,7 +146,7 @@ export function LandingSidebar3D({
             initial={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { x: "100%", rotateY: -16, opacity: 0.75 }
+                : { x: "100%", rotateY: -14, opacity: 0.8 }
             }
             animate={
               prefersReducedMotion
@@ -136,9 +156,13 @@ export function LandingSidebar3D({
             exit={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { x: "100%", rotateY: -12, opacity: 0.4 }
+                : { x: "100%", rotateY: -10, opacity: 0.45 }
             }
-            transition={{ type: "spring", stiffness: 280, damping: 28 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.15 }
+                : { type: "spring", stiffness: 290, damping: 30 }
+            }
             style={{ transformOrigin: "right center" }}
             className={`relative z-10 flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l p-6 shadow-2xl transition-colors duration-300 ${
               isLight
@@ -361,7 +385,7 @@ export function LandingSidebar3D({
                     >
                       CURRENCIES:{" "}
                     </span>
-                    <span className="font-semibold">4 ACTIVE</span>
+                    <span className="font-semibold">6 ACTIVE</span>
                   </div>
                   <div>
                     <span

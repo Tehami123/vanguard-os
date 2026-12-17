@@ -10,6 +10,7 @@ interface ArchitectureStackSceneProps {
   scrollProgressRef: React.MutableRefObject<number>;
   activeIndex: number;
   onSelectIndex: (idx: number) => void;
+  reducedMotion?: boolean;
   onContextLost?: () => void;
   onReady?: () => void;
 }
@@ -45,7 +46,7 @@ function StudioGroundShadow() {
   const uniforms = useMemo(
     () => ({
       uColor: { value: new THREE.Color("#020409") },
-      uOpacity: { value: 0.55 },
+      uOpacity: { value: 0.58 },
     }),
     [],
   );
@@ -58,7 +59,7 @@ function StudioGroundShadow() {
   }, []);
 
   return (
-    <mesh position={[0, -1.95, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+    <mesh position={[0, -1.98, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <planeGeometry args={[5.6, 4.0]} />
       <shaderMaterial
         ref={matRef}
@@ -81,10 +82,10 @@ function LayerHardwareModules({
   accentHex: string;
   isActive: boolean;
 }) {
-  const inlayActive = "#141a26";
+  const inlayActive = "#141c2b";
   const inlayIdle = "#1a2232";
   const metalTrim = "#475569";
-  const emissiveStrength = isActive ? 0.52 : 0.1;
+  const emissiveStrength = isActive ? 0.58 : 0.1;
 
   switch (id) {
     case "contracts":
@@ -99,10 +100,12 @@ function LayerHardwareModules({
                   radius={0.015}
                   smoothness={2}
                 >
-                  <meshStandardMaterial
+                  <meshPhysicalMaterial
                     color={isActive ? inlayActive : inlayIdle}
-                    metalness={0.55}
-                    roughness={0.32}
+                    metalness={0.58}
+                    roughness={0.28}
+                    clearcoat={0.35}
+                    clearcoatRoughness={0.2}
                   />
                 </RoundedBox>
                 <mesh position={[0, 0.028, 0.44]}>
@@ -118,8 +121,8 @@ function LayerHardwareModules({
                   <cylinderGeometry args={[0.028, 0.028, 0.018, 12]} />
                   <meshStandardMaterial
                     color={metalTrim}
-                    metalness={0.82}
-                    roughness={0.22}
+                    metalness={0.85}
+                    roughness={0.2}
                   />
                 </mesh>
               </group>
@@ -138,20 +141,22 @@ function LayerHardwareModules({
                 radius={0.015}
                 smoothness={2}
               >
-                <meshStandardMaterial
+                <meshPhysicalMaterial
                   color={isActive ? "#101e2e" : inlayIdle}
-                  metalness={0.55}
-                  roughness={0.3}
+                  metalness={0.58}
+                  roughness={0.28}
+                  clearcoat={0.35}
+                  clearcoatRoughness={0.2}
                 />
               </RoundedBox>
               <mesh position={[0, 0.028, 0]}>
-                <cylinderGeometry args={[0.09, 0.09, 0.018, 20]} />
+                <cylinderGeometry args={[0.09, 0.09, 0.018, 22]} />
                 <meshStandardMaterial
                   color={isActive ? "#38bdf8" : metalTrim}
                   emissive="#38bdf8"
                   emissiveIntensity={emissiveStrength}
-                  metalness={0.68}
-                  roughness={0.22}
+                  metalness={0.72}
+                  roughness={0.2}
                 />
               </mesh>
             </group>
@@ -165,9 +170,9 @@ function LayerHardwareModules({
             <meshStandardMaterial
               color={isActive ? accentHex : metalTrim}
               emissive={accentHex}
-              emissiveIntensity={isActive ? 0.42 : 0.06}
-              metalness={0.5}
-              roughness={0.28}
+              emissiveIntensity={isActive ? 0.45 : 0.06}
+              metalness={0.55}
+              roughness={0.25}
             />
           </RoundedBox>
         </group>
@@ -182,12 +187,14 @@ function LayerHardwareModules({
             smoothness={2}
             position={[-0.68, 0, 0]}
           >
-            <meshStandardMaterial
+            <meshPhysicalMaterial
               color={isActive ? "#0d251d" : inlayIdle}
-              metalness={0.55}
-              roughness={0.28}
+              metalness={0.58}
+              roughness={0.26}
+              clearcoat={0.4}
+              clearcoatRoughness={0.18}
               emissive="#10b981"
-              emissiveIntensity={isActive ? 0.3 : 0.05}
+              emissiveIntensity={isActive ? 0.34 : 0.05}
             />
           </RoundedBox>
           <RoundedBox
@@ -196,12 +203,14 @@ function LayerHardwareModules({
             smoothness={2}
             position={[0.68, 0, 0]}
           >
-            <meshStandardMaterial
+            <meshPhysicalMaterial
               color={isActive ? "#102033" : inlayIdle}
-              metalness={0.55}
-              roughness={0.28}
+              metalness={0.58}
+              roughness={0.26}
+              clearcoat={0.4}
+              clearcoatRoughness={0.18}
               emissive="#38bdf8"
-              emissiveIntensity={isActive ? 0.3 : 0.05}
+              emissiveIntensity={isActive ? 0.34 : 0.05}
             />
           </RoundedBox>
           <RoundedBox
@@ -214,8 +223,8 @@ function LayerHardwareModules({
               color={isActive ? "#10b981" : metalTrim}
               emissive="#10b981"
               emissiveIntensity={emissiveStrength}
-              metalness={0.72}
-              roughness={0.2}
+              metalness={0.76}
+              roughness={0.18}
             />
           </RoundedBox>
         </group>
@@ -230,8 +239,8 @@ function LayerHardwareModules({
               color={isActive ? accentHex : metalTrim}
               emissive={accentHex}
               emissiveIntensity={emissiveStrength}
-              metalness={0.65}
-              roughness={0.28}
+              metalness={0.68}
+              roughness={0.25}
             />
           </mesh>
           {[-0.96, -0.32, 0.32, 0.96].map((xPos) => (
@@ -241,12 +250,14 @@ function LayerHardwareModules({
                 radius={0.015}
                 smoothness={2}
               >
-                <meshStandardMaterial
+                <meshPhysicalMaterial
                   color={isActive ? "#18152e" : inlayIdle}
-                  metalness={0.55}
-                  roughness={0.3}
+                  metalness={0.58}
+                  roughness={0.28}
+                  clearcoat={0.35}
+                  clearcoatRoughness={0.2}
                   emissive={accentHex}
-                  emissiveIntensity={isActive ? 0.28 : 0.05}
+                  emissiveIntensity={isActive ? 0.32 : 0.05}
                 />
               </RoundedBox>
               <mesh position={[0, 0.03, 0]}>
@@ -255,8 +266,8 @@ function LayerHardwareModules({
                   color={isActive ? "#818cf8" : metalTrim}
                   emissive={accentHex}
                   emissiveIntensity={emissiveStrength}
-                  metalness={0.75}
-                  roughness={0.22}
+                  metalness={0.78}
+                  roughness={0.2}
                 />
               </mesh>
             </group>
@@ -272,6 +283,7 @@ interface ExplodedSlabProps {
   total: number;
   activeIndex: number;
   isHovered: boolean;
+  reducedMotion: boolean;
   scrollProgressRef: React.MutableRefObject<number>;
   onSelect: (idx: number) => void;
   onHoverChange: (idx: number | null) => void;
@@ -283,6 +295,7 @@ function ExplodedSlab({
   total,
   activeIndex,
   isHovered,
+  reducedMotion,
   scrollProgressRef,
   onSelect,
   onHoverChange,
@@ -296,7 +309,7 @@ function ExplodedSlab({
 
   const targetBaseColor = useMemo(() => {
     return new THREE.Color(
-      isActive ? "#1d2433" : isHovered ? "#171d29" : "#111620",
+      isActive ? "#1e2738" : isHovered ? "#171e2c" : "#111621",
     );
   }, [isActive, isHovered]);
 
@@ -308,43 +321,51 @@ function ExplodedSlab({
     const group = groupRef.current;
     if (!group) return;
 
+    const d = Math.min(delta, 0.05);
     const progress = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
     const spacing = 0.48 + progress * 0.56;
+    const breath = reducedMotion
+      ? 0
+      : Math.sin(state.clock.elapsedTime * 1.15 + index * 0.85) * 0.012;
     const targetY =
       centerOffset * spacing +
-      (isActive ? 0.1 : isHovered ? 0.04 : 0) +
-      Math.sin(state.clock.elapsedTime * 1.1 + index * 0.85) * 0.012;
-    const targetScale = isActive ? 1.055 : isHovered ? 1.015 : 0.965;
+      (isActive ? 0.11 : isHovered ? 0.045 : 0) +
+      breath;
+    const targetScale = isActive ? 1.055 : isHovered ? 1.018 : 0.965;
 
-    group.position.y = THREE.MathUtils.lerp(
+    group.position.y = THREE.MathUtils.damp(
       group.position.y,
       targetY,
-      Math.min(1, delta * 9),
+      10,
+      d,
     );
-    const nextScale = THREE.MathUtils.lerp(
+    const nextScale = THREE.MathUtils.damp(
       group.scale.x,
       targetScale,
-      Math.min(1, delta * 9),
+      10,
+      d,
     );
     group.scale.set(nextScale, 1, nextScale);
 
     if (baseMatRef.current) {
-      baseMatRef.current.color.lerp(targetBaseColor, Math.min(1, delta * 8));
-      const targetEmissive = isActive ? 0.22 : isHovered ? 0.09 : 0.02;
-      baseMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
+      baseMatRef.current.color.lerp(targetBaseColor, Math.min(1, d * 9));
+      const targetEmissive = isActive ? 0.24 : isHovered ? 0.1 : 0.02;
+      baseMatRef.current.emissiveIntensity = THREE.MathUtils.damp(
         baseMatRef.current.emissiveIntensity,
         targetEmissive,
-        Math.min(1, delta * 8),
+        9,
+        d,
       );
     }
 
     if (trimMatRef.current) {
-      trimMatRef.current.color.lerp(targetTrimColor, Math.min(1, delta * 8));
-      const trimEmissive = isActive ? 0.52 : isHovered ? 0.16 : 0.03;
-      trimMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
+      trimMatRef.current.color.lerp(targetTrimColor, Math.min(1, d * 9));
+      const trimEmissive = isActive ? 0.56 : isHovered ? 0.18 : 0.03;
+      trimMatRef.current.emissiveIntensity = THREE.MathUtils.damp(
         trimMatRef.current.emissiveIntensity,
         trimEmissive,
-        Math.min(1, delta * 8),
+        9,
+        d,
       );
     }
   });
@@ -379,9 +400,9 @@ function ExplodedSlab({
           ref={trimMatRef}
           color={isActive ? spec.accentHex : "#475569"}
           emissive={spec.accentHex}
-          emissiveIntensity={isActive ? 0.52 : 0.03}
-          metalness={0.78}
-          roughness={0.24}
+          emissiveIntensity={isActive ? 0.56 : 0.03}
+          metalness={0.8}
+          roughness={0.22}
         />
       </RoundedBox>
 
@@ -394,13 +415,13 @@ function ExplodedSlab({
       >
         <meshPhysicalMaterial
           ref={baseMatRef}
-          color={isActive ? "#1d2433" : "#111620"}
-          metalness={0.62}
-          roughness={0.26}
-          clearcoat={0.55}
-          clearcoatRoughness={0.18}
+          color={isActive ? "#1e2738" : "#111621"}
+          metalness={0.64}
+          roughness={0.24}
+          clearcoat={0.62}
+          clearcoatRoughness={0.16}
           emissive={spec.accentHex}
-          emissiveIntensity={isActive ? 0.22 : 0.02}
+          emissiveIntensity={isActive ? 0.24 : 0.02}
         />
       </RoundedBox>
 
@@ -410,8 +431,8 @@ function ExplodedSlab({
           <cylinderGeometry args={[0.034, 0.034, 0.024, 16]} />
           <meshStandardMaterial
             color={isActive ? spec.accentHex : "#64748b"}
-            metalness={0.85}
-            roughness={0.2}
+            metalness={0.88}
+            roughness={0.18}
           />
         </mesh>
       ))}
@@ -428,48 +449,102 @@ function ExplodedSlab({
 function ExplodedStackRig({
   scrollProgressRef,
   activeIndex,
+  reducedMotion,
   onSelectIndex,
 }: {
   scrollProgressRef: React.MutableRefObject<number>;
   activeIndex: number;
+  reducedMotion: boolean;
   onSelectIndex: (idx: number) => void;
 }) {
   const rigRef = useRef<THREE.Group | null>(null);
+  const activeLightRef = useRef<THREE.PointLight | null>(null);
   const pulseRefs = useRef<Array<THREE.Mesh | null>>([]);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
+  const activeAccent =
+    ARCHITECTURE_LAYERS[activeIndex]?.accentHex ?? "#10b981";
+  const targetAccentColor = useMemo(
+    () => new THREE.Color(activeAccent),
+    [activeAccent],
+  );
+
   useFrame((state, delta) => {
+    const d = Math.min(delta, 0.05);
     const progress = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
 
     if (rigRef.current) {
-      const targetRotY = -0.44 + progress * 0.62;
-      rigRef.current.rotation.y = THREE.MathUtils.lerp(
+      const pointerYaw = reducedMotion ? 0 : state.pointer.x * 0.08;
+      const pointerPitch = reducedMotion ? 0 : -state.pointer.y * 0.045;
+      const targetRotY = -0.44 + progress * 0.62 + pointerYaw;
+      const targetRotX = 0.14 + pointerPitch;
+
+      rigRef.current.rotation.y = THREE.MathUtils.damp(
         rigRef.current.rotation.y,
         targetRotY,
-        Math.min(1, delta * 7),
+        8,
+        d,
       );
+      rigRef.current.rotation.x = THREE.MathUtils.damp(
+        rigRef.current.rotation.x,
+        targetRotX,
+        8,
+        d,
+      );
+    }
+
+    if (activeLightRef.current) {
+      const centerOffset =
+        (ARCHITECTURE_LAYERS.length - 1) / 2 - activeIndex;
+      const spacing = 0.48 + progress * 0.56;
+      const targetLightY = centerOffset * spacing + 0.35;
+      activeLightRef.current.position.y = THREE.MathUtils.damp(
+        activeLightRef.current.position.y,
+        targetLightY,
+        8,
+        d,
+      );
+      activeLightRef.current.color.lerp(targetAccentColor, Math.min(1, d * 8));
     }
 
     const t = state.clock.elapsedTime;
     SPINE_COORDS.forEach((_, idx) => {
       const mesh = pulseRefs.current[idx];
       if (!mesh) return;
-      const p = (t * 0.38 + idx * 0.25) % 1;
+      const p = reducedMotion ? (0.2 + idx * 0.25) % 1 : (t * 0.38 + idx * 0.25) % 1;
       mesh.position.y = 1.68 - p * 3.36;
     });
   });
 
-  const activeAccent =
-    ARCHITECTURE_LAYERS[activeIndex]?.accentHex ?? "#10b981";
-
   return (
     <>
-      {/* Studio key + crisp rim lighting for dark-titanium hardware contrast */}
-      <ambientLight intensity={0.68} />
-      <directionalLight position={[5.5, 8.5, 5]} intensity={1.85} color="#f8fafc" />
-      <directionalLight position={[-6, 3.5, -4]} intensity={1.35} color="#38bdf8" />
-      <directionalLight position={[0, 4, -6]} intensity={0.85} color="#e2e8f0" />
-      <pointLight position={[0, -3.4, 2.5]} intensity={1.35} color={activeAccent} />
+      {/* Balanced 5-source studio hardware lighting rig */}
+      <ambientLight intensity={0.34} />
+      <hemisphereLight args={["#cbd5e1", "#04070c", 0.55]} />
+      <directionalLight
+        position={[5.5, 9, 5]}
+        intensity={2.1}
+        color="#f8fafc"
+      />
+      <directionalLight
+        position={[-6, 3.5, -4.5]}
+        intensity={1.55}
+        color="#38bdf8"
+      />
+      <directionalLight
+        position={[1, 4, -6.5]}
+        intensity={1.0}
+        color="#e2e8f0"
+      />
+      {/* Dynamic active-layer illumination */}
+      <pointLight
+        ref={activeLightRef}
+        position={[0.6, 0.5, 2.4]}
+        intensity={1.6}
+        distance={6.5}
+        color={activeAccent}
+      />
+      <pointLight position={[0, -3.4, 2.2]} intensity={0.95} color={activeAccent} />
 
       <group ref={rigRef} rotation={[0.14, -0.44, 0]}>
         {ARCHITECTURE_LAYERS.map((spec, idx) => (
@@ -480,6 +555,7 @@ function ExplodedStackRig({
             total={ARCHITECTURE_LAYERS.length}
             activeIndex={activeIndex}
             isHovered={hoveredIndex === idx}
+            reducedMotion={reducedMotion}
             scrollProgressRef={scrollProgressRef}
             onSelect={onSelectIndex}
             onHoverChange={setHoveredIndex}
@@ -493,10 +569,10 @@ function ExplodedStackRig({
               <cylinderGeometry args={[0.007, 0.007, 3.5, 10]} />
               <meshStandardMaterial
                 color="#475569"
-                metalness={0.75}
-                roughness={0.25}
+                metalness={0.78}
+                roughness={0.22}
                 transparent
-                opacity={0.65}
+                opacity={0.68}
               />
             </mesh>
             <mesh
@@ -521,9 +597,29 @@ export function ArchitectureStackScene({
   scrollProgressRef,
   activeIndex,
   onSelectIndex,
+  reducedMotion = false,
   onContextLost,
   onReady,
 }: ArchitectureStackSceneProps) {
+  const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
+  const onContextLostRef = useRef(onContextLost);
+
+  useEffect(() => {
+    onContextLostRef.current = onContextLost;
+  }, [onContextLost]);
+
+  useEffect(() => {
+    if (!canvasEl) return;
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      onContextLostRef.current?.();
+    };
+    canvasEl.addEventListener("webglcontextlost", handleContextLost);
+    return () => {
+      canvasEl.removeEventListener("webglcontextlost", handleContextLost);
+    };
+  }, [canvasEl]);
+
   useEffect(() => {
     return () => {
       document.body.style.cursor = "auto";
@@ -538,12 +634,11 @@ export function ArchitectureStackScene({
         antialias: true,
         alpha: true,
         powerPreference: "high-performance",
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.08,
       }}
       onCreated={({ gl }) => {
-        gl.domElement.addEventListener("webglcontextlost", (event) => {
-          event.preventDefault();
-          onContextLost?.();
-        });
+        setCanvasEl(gl.domElement);
         onReady?.();
       }}
       className="h-full w-full"
@@ -551,6 +646,7 @@ export function ArchitectureStackScene({
       <ExplodedStackRig
         scrollProgressRef={scrollProgressRef}
         activeIndex={activeIndex}
+        reducedMotion={reducedMotion}
         onSelectIndex={onSelectIndex}
       />
     </Canvas>

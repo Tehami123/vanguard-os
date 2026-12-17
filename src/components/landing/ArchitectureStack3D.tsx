@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { Layers, ShieldCheck, Terminal } from "lucide-react";
+import { GlowButtonSurface, GlowCard } from "./GlowCard";
 import { usePrefersReducedMotion } from "./SmoothScrollProvider";
-import { ARCHITECTURE_LAYERS } from "./types";
+import { ARCHITECTURE_LAYERS, type NavThemeMode } from "./types";
+import { useWebglSupport, WebglErrorBoundary } from "./webglUtils";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,68 +35,13 @@ function StackLoadingPlaceholder() {
   );
 }
 
-interface StackErrorBoundaryProps {
-  onError: () => void;
-  children: React.ReactNode;
-}
-
-interface StackErrorBoundaryState {
-  hasError: boolean;
-}
-
-class StackErrorBoundary extends React.Component<
-  StackErrorBoundaryProps,
-  StackErrorBoundaryState
-> {
-  constructor(props: StackErrorBoundaryProps) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError(): StackErrorBoundaryState {
-    return { hasError: true };
-  }
-
-  componentDidCatch(): void {
-    this.props.onError();
-  }
-
-  render() {
-    if (this.state.hasError) return null;
-    return this.props.children;
-  }
-}
-
-let cachedWebglSupport: boolean | null = null;
-
-function getClientWebglSnapshot(): boolean | null {
-  if (typeof window === "undefined") return null;
-  if (cachedWebglSupport !== null) return cachedWebglSupport;
-  try {
-    const canvas = document.createElement("canvas");
-    const gl =
-      canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: false }) ??
-      canvas.getContext("webgl", { failIfMajorPerformanceCaveat: false });
-    cachedWebglSupport = gl !== null;
-  } catch {
-    cachedWebglSupport = false;
-  }
-  return cachedWebglSupport;
-}
-
-function getServerWebglSnapshot(): boolean | null {
-  return null;
-}
-
-function subscribeNoop(): () => void {
-  return () => {};
-}
-
 interface ArchitectureStack3DProps {
+  themeMode?: NavThemeMode;
   onSceneReady?: () => void;
 }
 
 export function ArchitectureStack3D({
+  themeMode = "dark",
   onSceneReady,
 }: ArchitectureStack3DProps = {}) {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -104,12 +51,9 @@ export function ArchitectureStack3D({
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [webglFailed, setWebglFailed] = useState<boolean>(false);
   const prefersReducedMotion = usePrefersReducedMotion();
+  const isLight = themeMode === "light";
 
-  const webglSupported = useSyncExternalStore(
-    subscribeNoop,
-    getClientWebglSnapshot,
-    getServerWebglSnapshot,
-  );
+  const webglSupported = useWebglSupport();
   const webglReady = webglSupported === true && !webglFailed;
 
   useGSAP(
@@ -125,6 +69,7 @@ export function ArchitectureStack3D({
           pin: true,
           scrub: 0.55,
           anticipatePin: 1,
+          refreshPriority: 1,
           onUpdate: (self) => {
             scrollProgressRef.current = self.progress;
             const nextIdx = Math.min(
@@ -157,10 +102,20 @@ export function ArchitectureStack3D({
     <section
       id="platform"
       ref={sectionRef}
-      className="relative scroll-mt-16 bg-[#06070A] py-20 text-[#F8FAFC] sm:py-28"
+      className="relative scroll-mt-16 py-20 sm:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-white/10 bg-[#0E1117] p-6 shadow-[0_28px_80px_rgba(0,0,0,0.65)] sm:p-8 lg:p-10">
+        <GlowCard
+          themeMode="dark"
+          accentHex={activeLayer.accentHex}
+          spotlightRadius={520}
+          elevateOnHover={false}
+          className={`rounded-2xl border bg-[#0E1117] p-6 text-[#F8FAFC] transition-all duration-500 sm:p-8 lg:p-10 ${
+            isLight
+              ? "border-slate-300/90 shadow-[0_24px_72px_rgba(15,23,42,0.18)]"
+              : "border-white/10 shadow-[0_28px_80px_rgba(0,0,0,0.65)]"
+          }`}
+        >
           {/* Header */}
           <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end">
             <div>
@@ -183,7 +138,10 @@ export function ArchitectureStack3D({
             <div className="relative h-[370px] w-full overflow-hidden rounded-xl border border-white/10 bg-[#06070A] sm:h-[440px] lg:col-span-6">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(16,185,129,0.12),transparent_68%)]"
+                className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+                style={{
+                  background: `radial-gradient(circle at 50% 45%, ${activeLayer.accentHex}22, transparent 68%)`,
+                }}
               />
 
               {/* Top active layer badge */}
@@ -197,15 +155,16 @@ export function ArchitectureStack3D({
               {webglSupported === null ? (
                 <StackLoadingPlaceholder />
               ) : webglReady ? (
-                <StackErrorBoundary onError={() => setWebglFailed(true)}>
+                <WebglErrorBoundary onError={() => setWebglFailed(true)}>
                   <ArchitectureStackScene
                     scrollProgressRef={scrollProgressRef}
                     activeIndex={activeIndex}
                     onSelectIndex={handleSelectLayer}
+                    reducedMotion={prefersReducedMotion}
                     onContextLost={() => setWebglFailed(true)}
                     onReady={onSceneReady}
                   />
-                </StackErrorBoundary>
+                </WebglErrorBoundary>
               ) : (
                 <div className="flex h-full flex-col justify-center gap-2.5 p-6">
                   {ARCHITECTURE_LAYERS.map((layer, idx) => (
@@ -229,33 +188,44 @@ export function ArchitectureStack3D({
               <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex items-center justify-between gap-2 rounded border border-white/10 bg-[#0E1117]/95 px-3 py-2 font-mono text-[11px] tabular-nums text-emerald-300 backdrop-blur-sm">
                 <span className="truncate">{activeLayer.sampleCode}</span>
                 <span
-                  className="h-2 w-2 shrink-0 rounded-full"
+                  className="h-2 w-2 shrink-0 rounded-full transition-colors duration-300"
                   style={{ backgroundColor: activeLayer.accentHex }}
                 />
               </div>
             </div>
 
-            {/* Right: 4 High-Contrast Dark Layer Cards */}
+            {/* Right: 4 Pointer-Reactive High-Contrast Dark Layer Cards */}
             <div className="space-y-3 lg:col-span-6">
               {ARCHITECTURE_LAYERS.map((layer, idx) => {
                 const isActive = idx === activeIndex;
                 return (
-                  <button
+                  <GlowButtonSurface
                     key={layer.id}
-                    type="button"
+                    themeMode="dark"
+                    accentHex={layer.accentHex}
+                    spotlightRadius={280}
                     onClick={() => handleSelectLayer(idx)}
+                    aria-pressed={isActive}
                     className={`w-full rounded-xl border p-4 text-left transition-all duration-200 ${
                       isActive
-                        ? "-translate-y-0.5 border-emerald-500/50 bg-[#141924] shadow-[0_0_32px_rgba(16,185,129,0.1)]"
-                        : "border-white/10 bg-[#06070A]/75 opacity-80 hover:border-white/20 hover:bg-[#0E1117] hover:opacity-100"
+                        ? "-translate-y-0.5 border-white/25 bg-[#141924] shadow-[0_10px_32px_rgba(0,0,0,0.45)]"
+                        : "border-white/10 bg-[#06070A]/80 opacity-85 hover:-translate-y-0.5 hover:border-white/20 hover:bg-[#0E1117] hover:opacity-100"
                     }`}
+                    style={
+                      isActive
+                        ? {
+                            borderColor: `${layer.accentHex}88`,
+                            boxShadow: `0 0 32px ${layer.accentHex}1F`,
+                          }
+                        : undefined
+                    }
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         <span
                           className={`inline-flex h-6 w-6 items-center justify-center rounded border font-mono text-[11px] font-semibold tabular-nums transition-colors ${
                             isActive
-                              ? "border-white/20 bg-[#06070A]"
+                              ? "border-white/25 bg-[#06070A]"
                               : "border-white/10 bg-[#0E1117] text-[#94A3B8]"
                           }`}
                           style={isActive ? { color: layer.accentHex } : undefined}
@@ -267,7 +237,12 @@ export function ArchitectureStack3D({
                         </span>
                       </div>
                       <span className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#06070A] px-2 py-0.5 font-mono text-[10px] tabular-nums text-[#94A3B8]">
-                        <ShieldCheck className="h-3 w-3 text-emerald-400" />
+                        <ShieldCheck
+                          className="h-3 w-3 transition-colors"
+                          style={{
+                            color: isActive ? layer.accentHex : "#34d399",
+                          }}
+                        />
                         {layer.invariant}
                       </span>
                     </div>
@@ -275,12 +250,12 @@ export function ArchitectureStack3D({
                     <p className="mt-2 text-xs leading-relaxed text-[#94A3B8]">
                       {layer.description}
                     </p>
-                  </button>
+                  </GlowButtonSurface>
                 );
               })}
             </div>
           </div>
-        </div>
+        </GlowCard>
       </div>
     </section>
   );

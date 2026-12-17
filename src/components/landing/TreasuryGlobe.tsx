@@ -1,10 +1,13 @@
 "use client";
 
-import React, { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { Globe2, Move3d, Zap } from "lucide-react";
-import { formatCompactUsdMinor, GLOBE_CITIES } from "./types";
+import { GlowCard } from "./GlowCard";
+import { usePrefersReducedMotion } from "./SmoothScrollProvider";
+import { formatCompactUsdMinor, GLOBE_CITIES, type NavThemeMode } from "./types";
+import { useWebglSupport, WebglErrorBoundary } from "./webglUtils";
 
 const TreasuryGlobeScene = dynamic(
   () =>
@@ -24,63 +27,6 @@ function GlobeLoadingPlaceholder() {
       </span>
     </div>
   );
-}
-
-interface GlobeErrorBoundaryProps {
-  onError: () => void;
-  children: React.ReactNode;
-}
-
-interface GlobeErrorBoundaryState {
-  hasError: boolean;
-}
-
-class GlobeErrorBoundary extends React.Component<
-  GlobeErrorBoundaryProps,
-  GlobeErrorBoundaryState
-> {
-  constructor(props: GlobeErrorBoundaryProps) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError(): GlobeErrorBoundaryState {
-    return { hasError: true };
-  }
-
-  componentDidCatch(): void {
-    this.props.onError();
-  }
-
-  render() {
-    if (this.state.hasError) return null;
-    return this.props.children;
-  }
-}
-
-let cachedWebglSupport: boolean | null = null;
-
-function getClientWebglSnapshot(): boolean | null {
-  if (typeof window === "undefined") return null;
-  if (cachedWebglSupport !== null) return cachedWebglSupport;
-  try {
-    const canvas = document.createElement("canvas");
-    const gl =
-      canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: false }) ??
-      canvas.getContext("webgl", { failIfMajorPerformanceCaveat: false });
-    cachedWebglSupport = gl !== null;
-  } catch {
-    cachedWebglSupport = false;
-  }
-  return cachedWebglSupport;
-}
-
-function getServerWebglSnapshot(): boolean | null {
-  return null;
-}
-
-function subscribeNoop(): () => void {
-  return () => {};
 }
 
 function GlobeFallback({
@@ -130,7 +76,7 @@ function GlobeFallback({
 }
 
 interface TreasuryGlobeProps {
-  themeMode?: "dark" | "light";
+  themeMode?: NavThemeMode;
   onSceneReady?: () => void;
 }
 
@@ -142,13 +88,10 @@ export function TreasuryGlobe({
   const [hoveredCityId, setHoveredCityId] = useState<string | null>(null);
   const [webglFailed, setWebglFailed] = useState<boolean>(false);
   const calloutRef = useRef<HTMLDivElement | null>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
   const isLight = themeMode === "light";
 
-  const webglSupported = useSyncExternalStore(
-    subscribeNoop,
-    getClientWebglSnapshot,
-    getServerWebglSnapshot,
-  );
+  const webglSupported = useWebglSupport();
   const webglReady = webglSupported === true && !webglFailed;
 
   const activeCityId = hoveredCityId ?? selectedCityId;
@@ -156,26 +99,31 @@ export function TreasuryGlobe({
     GLOBE_CITIES.find((c) => c.id === activeCityId) ?? GLOBE_CITIES[0];
 
   return (
-    <div
-      className={`relative flex flex-col overflow-hidden rounded-2xl border bg-[#090B10] text-zinc-100 transition-all duration-300 ${
+    <GlowCard
+      themeMode="dark"
+      accent="emerald"
+      spotlightRadius={420}
+      elevateOnHover={false}
+      className={`rounded-2xl border text-zinc-100 transition-all duration-500 ${
         isLight
-          ? "border-slate-200 shadow-[0_24px_70px_rgba(15,23,42,0.18)]"
-          : "border-white/10 shadow-[0_30px_90px_rgba(0,0,0,0.7)]"
+          ? "border-slate-300/90 bg-[#0B111C] shadow-[0_24px_70px_rgba(15,23,42,0.22)]"
+          : "border-white/10 bg-[#090B10] shadow-[0_30px_90px_rgba(0,0,0,0.7)]"
       }`}
+      contentClassName="flex flex-col"
     >
-      {/* Subtle top glow */}
+      {/* Subtle studio top radial glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(16,185,129,0.13),transparent_65%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(16,185,129,0.14),transparent_66%)]"
       />
 
       {/* Top HUD Bar */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
         <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-zinc-300">
-          <span className="h-2 w-2 rounded-full bg-emerald-400" />
+          <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" />
           GLOBAL SETTLEMENT MESH · 6 CORRIDORS
         </div>
-        <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+        <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
           <Move3d className="h-3.5 w-3.5 text-zinc-400" />
           Drag Globe · Hover or Click Node
         </div>
@@ -186,16 +134,18 @@ export function TreasuryGlobe({
         {webglSupported === null ? (
           <GlobeLoadingPlaceholder />
         ) : webglReady ? (
-          <GlobeErrorBoundary onError={() => setWebglFailed(true)}>
+          <WebglErrorBoundary onError={() => setWebglFailed(true)}>
             <TreasuryGlobeScene
               selectedCityId={selectedCityId}
               onSelectCity={setSelectedCityId}
               onHoverCity={setHoveredCityId}
               calloutRef={calloutRef}
+              themeMode={themeMode}
+              reducedMotion={prefersReducedMotion}
               onContextLost={() => setWebglFailed(true)}
               onReady={onSceneReady}
             />
-          </GlobeErrorBoundary>
+          </WebglErrorBoundary>
         ) : (
           <GlobeFallback
             selectedCityId={selectedCityId}
@@ -220,9 +170,9 @@ export function TreasuryGlobe({
           <AnimatePresence mode="wait">
             <motion.div
               key={activeCity.id}
-              initial={{ opacity: 0, y: 6 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
               transition={{ duration: 0.16, ease: "easeOut" }}
               className="pointer-events-auto rounded-lg border border-white/15 bg-[#050608]/92 p-3.5 backdrop-blur-md"
             >
@@ -297,6 +247,6 @@ export function TreasuryGlobe({
           );
         })}
       </div>
-    </div>
+    </GlowCard>
   );
 }

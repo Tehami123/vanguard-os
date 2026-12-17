@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { ArchitectureStack3D } from "./ArchitectureStack3D";
 import { BusinessImpactSection } from "./BusinessImpactSection";
+import { GlowCard, type GlowAccent } from "./GlowCard";
 import { LandingNavbar } from "./LandingNavbar";
 import { LandingSidebar3D } from "./LandingSidebar3D";
 import { RoiCalculator } from "./RoiCalculator";
@@ -32,6 +33,7 @@ interface TrustInvariant {
   tag: string;
   description: string;
   icon: "precision" | "access" | "audit" | "duplicates";
+  accent: GlowAccent;
 }
 
 const TRUST_INVARIANTS: readonly TrustInvariant[] = [
@@ -41,6 +43,7 @@ const TRUST_INVARIANTS: readonly TrustInvariant[] = [
     description:
       "Calculate every invoice, FX conversion, and ledger balance to the exact minor unit.",
     icon: "precision",
+    accent: "emerald",
   },
   {
     title: "Entity & Role Controls",
@@ -48,6 +51,7 @@ const TRUST_INVARIANTS: readonly TrustInvariant[] = [
     description:
       "Enforce clear separation across owners, finance approvers, employees, and external auditors.",
     icon: "access",
+    accent: "sky",
   },
   {
     title: "Audit-Ready Records",
@@ -55,6 +59,7 @@ const TRUST_INVARIANTS: readonly TrustInvariant[] = [
     description:
       "Maintain an immutable, time-stamped log of every approval, payout, and policy change.",
     icon: "audit",
+    accent: "indigo",
   },
   {
     title: "Duplicate Protection",
@@ -62,6 +67,7 @@ const TRUST_INVARIANTS: readonly TrustInvariant[] = [
     description:
       "Detect duplicate bills and retry submissions automatically before funds leave your account.",
     icon: "duplicates",
+    accent: "amber",
   },
 ];
 
@@ -70,11 +76,11 @@ function TrustIcon({ kind }: { kind: TrustInvariant["icon"] }) {
     case "precision":
       return <Lock className="h-4 w-4 text-emerald-500" />;
     case "access":
-      return <Users className="h-4 w-4 text-emerald-500" />;
+      return <Users className="h-4 w-4 text-sky-500" />;
     case "audit":
-      return <CheckCircle2 className="h-4 w-4 text-emerald-500" />;
+      return <CheckCircle2 className="h-4 w-4 text-indigo-500" />;
     case "duplicates":
-      return <CopyCheck className="h-4 w-4 text-emerald-500" />;
+      return <CopyCheck className="h-4 w-4 text-amber-500" />;
   }
 }
 
@@ -127,6 +133,7 @@ export function LandingExperience() {
   const enterPlatformDarkRef = useRef<HTMLDivElement | null>(null);
   const leavePlatformLightRef = useRef<HTMLDivElement | null>(null);
   const lightToDarkTriggerRef = useRef<HTMLDivElement | null>(null);
+  const scrollThemeRef = useRef<NavThemeMode>("dark");
 
   const [scrollTheme, setScrollTheme] = useState<NavThemeMode>("dark");
   const [themePreference, setThemePreference] =
@@ -139,6 +146,13 @@ export function LandingExperience() {
   const effectiveTheme: NavThemeMode =
     themePreference === "auto" ? scrollTheme : themePreference;
   const isLight = effectiveTheme === "light";
+
+  const commitScrollTheme = useCallback((next: NavThemeMode) => {
+    if (scrollThemeRef.current !== next) {
+      scrollThemeRef.current = next;
+      setScrollTheme(next);
+    }
+  }, []);
 
   useEffect(() => {
     if (!rootRef.current) return;
@@ -176,11 +190,11 @@ export function LandingExperience() {
       if (prefersReducedMotion) {
         const setLight = () => {
           applyThemeVars(rootEl, "light");
-          setScrollTheme("light");
+          commitScrollTheme("light");
         };
         const setDark = () => {
           applyThemeVars(rootEl, "dark");
-          setScrollTheme("dark");
+          commitScrollTheme("dark");
         };
 
         ScrollTrigger.create({
@@ -221,9 +235,10 @@ export function LandingExperience() {
             trigger: toLightEl,
             start: "top 88%",
             end: "bottom 35%",
-            scrub: 0.6,
-            onEnter: () => setScrollTheme("light"),
-            onLeaveBack: () => setScrollTheme("dark"),
+            scrub: 0.55,
+            onUpdate: (self) => {
+              commitScrollTheme(self.progress >= 0.5 ? "light" : "dark");
+            },
           },
         },
       );
@@ -240,9 +255,10 @@ export function LandingExperience() {
             trigger: enterDarkEl,
             start: "top 88%",
             end: "bottom 30%",
-            scrub: 0.6,
-            onEnter: () => setScrollTheme("dark"),
-            onLeaveBack: () => setScrollTheme("light"),
+            scrub: 0.55,
+            onUpdate: (self) => {
+              commitScrollTheme(self.progress >= 0.5 ? "dark" : "light");
+            },
           },
         },
       );
@@ -259,9 +275,10 @@ export function LandingExperience() {
             trigger: leaveLightEl,
             start: "top 85%",
             end: "bottom 30%",
-            scrub: 0.6,
-            onEnter: () => setScrollTheme("light"),
-            onLeaveBack: () => setScrollTheme("dark"),
+            scrub: 0.55,
+            onUpdate: (self) => {
+              commitScrollTheme(self.progress >= 0.5 ? "light" : "dark");
+            },
           },
         },
       );
@@ -278,14 +295,18 @@ export function LandingExperience() {
             trigger: toDarkEl,
             start: "top 88%",
             end: "top 28%",
-            scrub: 0.6,
-            onEnter: () => setScrollTheme("dark"),
-            onLeaveBack: () => setScrollTheme("light"),
+            scrub: 0.55,
+            onUpdate: (self) => {
+              commitScrollTheme(self.progress >= 0.5 ? "dark" : "light");
+            },
           },
         },
       );
     },
-    { scope: rootRef, dependencies: [prefersReducedMotion, themePreference] },
+    {
+      scope: rootRef,
+      dependencies: [prefersReducedMotion, themePreference, commitScrollTheme],
+    },
   );
 
   const handleSceneReady = useCallback(() => {
@@ -300,13 +321,22 @@ export function LandingExperience() {
     );
   }, []);
 
-  const handleScrollToExplore = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const target = document.querySelector("#how-it-helps");
-    if (target instanceof HTMLElement && lenis) {
+  const scrollToSection = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+      if (!href.startsWith("#")) return;
+      const target = document.querySelector(href);
+      if (!(target instanceof HTMLElement)) return;
       e.preventDefault();
-      lenis.scrollTo(target, { offset: -64, duration: 1.15 });
-    }
-  };
+      if (lenis) {
+        lenis.scrollTo(target, { offset: -64, duration: 1.1 });
+      } else {
+        target.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+        });
+      }
+    },
+    [lenis, prefersReducedMotion],
+  );
 
   return (
     <div
@@ -360,7 +390,7 @@ export function LandingExperience() {
                 className="lg:col-span-6"
               >
                 <div
-                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-medium tabular-nums ${
+                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-medium tabular-nums transition-colors duration-300 ${
                     isLight
                       ? "border-emerald-600/25 bg-emerald-500/10 text-emerald-700"
                       : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
@@ -375,9 +405,8 @@ export function LandingExperience() {
                 </h1>
 
                 <p
-                  className={`mt-5 max-w-xl text-base leading-relaxed sm:text-lg ${
-                    isLight ? "text-[#475569]" : "text-[#94A3B8]"
-                  }`}
+                  style={{ color: "var(--vg-muted)" }}
+                  className="mt-5 max-w-xl text-base leading-relaxed sm:text-lg"
                 >
                   Automate purchase order matching, enforce approval policies,
                   and manage multi-currency treasury accounts from one
@@ -388,7 +417,7 @@ export function LandingExperience() {
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <Link
                     href="/ap-reconciliation"
-                    className={`inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3.5 text-sm font-semibold tracking-tight transition-colors ${
+                    className={`inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3.5 text-sm font-semibold tracking-tight transition-colors duration-300 ${
                       isLight
                         ? "bg-[#090D16] text-white hover:bg-slate-800"
                         : "bg-[#F8FAFC] text-[#06070A] hover:bg-white"
@@ -399,49 +428,48 @@ export function LandingExperience() {
                   </Link>
                   <a
                     href="#how-it-helps"
-                    onClick={handleScrollToExplore}
-                    className={`inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-3.5 text-sm font-medium transition-colors ${
-                      isLight
-                        ? "border-slate-200 bg-white text-[#090D16] hover:border-slate-300"
-                        : "border-white/15 bg-[#0E1117] text-[#F8FAFC] hover:border-white/30"
-                    }`}
+                    onClick={(e) => scrollToSection(e, "#how-it-helps")}
+                    style={{
+                      borderColor: "var(--vg-border)",
+                      backgroundColor: "var(--vg-card-bg)",
+                      color: "var(--vg-fg)",
+                    }}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-3.5 text-sm font-medium transition-colors duration-200 hover:border-emerald-500/40"
                   >
                     Scroll to Explore
                     <ArrowDown className="h-4 w-4 text-emerald-500" />
                   </a>
                 </div>
 
-                {/* Compact KPI Strip */}
-                <div
-                  className={`mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border sm:grid-cols-4 ${
-                    isLight
-                      ? "border-slate-200 bg-slate-200"
-                      : "border-white/10 bg-white/10"
-                  }`}
-                >
+                {/* Compact Pointer-Reactive KPI Strip */}
+                <div className="mt-10 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                   {[
                     { label: "Accuracy", value: "Exact Cent" },
                     { label: "Settlement", value: "< 4s Finality" },
                     { label: "Corridors", value: "6 FX Hubs" },
                     { label: "Controls", value: "Audit-Ready" },
                   ].map((spec) => (
-                    <div
+                    <GlowCard
                       key={spec.label}
-                      className={`p-3.5 transition-colors duration-300 ${
-                        isLight ? "bg-white" : "bg-[#0E1117]"
-                      }`}
+                      themeMode={effectiveTheme}
+                      accent="emerald"
+                      spotlightRadius={180}
+                      style={{
+                        backgroundColor: "var(--vg-card-bg)",
+                        borderColor: "var(--vg-border)",
+                      }}
+                      className="rounded-xl border p-3.5"
                     >
                       <div
-                        className={`font-mono text-[10px] uppercase tracking-wider ${
-                          isLight ? "text-[#475569]" : "text-[#94A3B8]"
-                        }`}
+                        style={{ color: "var(--vg-muted)" }}
+                        className="font-mono text-[10px] uppercase tracking-wider"
                       >
                         {spec.label}
                       </div>
                       <div className="mt-1 font-mono text-xs font-semibold tabular-nums">
                         {spec.value}
                       </div>
-                    </div>
+                    </GlowCard>
                   ))}
                 </div>
               </motion.div>
@@ -489,9 +517,12 @@ export function LandingExperience() {
         />
 
         {/* ================================================================
-            ACT 4: Interactive 3D Architecture Stack (Dedicated Dark Theme)
+            ACT 4: Interactive 3D Architecture Stack
            ================================================================ */}
-        <ArchitectureStack3D onSceneReady={handleSceneReady} />
+        <ArchitectureStack3D
+          themeMode={effectiveTheme}
+          onSceneReady={handleSceneReady}
+        />
 
         {/* Smooth Transition Bridge: Dark Platform Architecture -> Light ROI */}
         <div
@@ -516,13 +547,12 @@ export function LandingExperience() {
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div
-                className={`flex flex-col justify-between gap-4 border-b pb-8 md:flex-row md:items-end ${
-                  isLight ? "border-slate-200" : "border-white/10"
-                }`}
+                style={{ borderColor: "var(--vg-border)" }}
+                className="flex flex-col justify-between gap-4 border-b pb-8 md:flex-row md:items-end"
               >
                 <div>
                   <div
-                    className={`inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest ${
+                    className={`inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest transition-colors duration-300 ${
                       isLight ? "text-emerald-700" : "text-emerald-400"
                     }`}
                   >
@@ -534,9 +564,8 @@ export function LandingExperience() {
                   </h2>
                 </div>
                 <span
-                  className={`font-mono text-[11px] tabular-nums ${
-                    isLight ? "text-[#475569]" : "text-[#94A3B8]"
-                  }`}
+                  style={{ color: "var(--vg-muted)" }}
+                  className="font-mono text-[11px] tabular-nums"
                 >
                   SOC 2 TYPE II · MULTI-ENTITY · ZERO ROUNDING DRIFT
                 </span>
@@ -544,18 +573,24 @@ export function LandingExperience() {
 
               <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 {TRUST_INVARIANTS.map((item) => (
-                  <div
+                  <GlowCard
                     key={item.title}
-                    className={`rounded-xl border p-5 transition-colors duration-300 ${
-                      isLight
-                        ? "border-slate-200 bg-white text-[#090D16] shadow-sm"
-                        : "border-white/10 bg-[#0E1117] text-[#F8FAFC]"
+                    as="article"
+                    themeMode={effectiveTheme}
+                    accent={item.accent}
+                    spotlightRadius={280}
+                    style={{
+                      backgroundColor: "var(--vg-card-bg)",
+                      borderColor: "var(--vg-border)",
+                    }}
+                    className={`rounded-xl border p-5 ${
+                      isLight ? "shadow-sm" : "shadow-[0_14px_36px_rgba(0,0,0,0.35)]"
                     }`}
                   >
                     <div className="flex items-center gap-2">
                       <TrustIcon kind={item.icon} />
                       <span
-                        className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                        className={`font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-300 ${
                           isLight ? "text-emerald-700" : "text-emerald-400"
                         }`}
                       >
@@ -564,27 +599,35 @@ export function LandingExperience() {
                     </div>
                     <h3 className="mt-3 text-sm font-semibold">{item.title}</h3>
                     <p
-                      className={`mt-2 text-xs leading-relaxed ${
-                        isLight ? "text-[#475569]" : "text-[#94A3B8]"
-                      }`}
+                      style={{ color: "var(--vg-muted)" }}
+                      className="mt-2 text-xs leading-relaxed"
                     >
                       {item.description}
                     </p>
-                  </div>
+                  </GlowCard>
                 ))}
               </div>
 
               {/* Final Conversion Banner */}
-              <div
-                className={`mt-14 flex flex-col items-start justify-between gap-6 rounded-2xl border p-8 transition-colors duration-300 md:flex-row md:items-center ${
+              <GlowCard
+                themeMode={effectiveTheme}
+                accent="emerald"
+                spotlightRadius={460}
+                elevateOnHover={false}
+                style={{
+                  backgroundColor: "var(--vg-card-bg)",
+                  borderColor: "var(--vg-border)",
+                }}
+                className={`mt-14 rounded-2xl border p-8 ${
                   isLight
-                    ? "border-slate-200 bg-white text-[#090D16] shadow-[0_14px_40px_rgba(15,23,42,0.06)]"
-                    : "border-white/15 bg-[#0E1117] text-[#F8FAFC]"
+                    ? "shadow-[0_14px_40px_rgba(15,23,42,0.06)]"
+                    : "shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
                 }`}
+                contentClassName="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center"
               >
                 <div>
                   <div
-                    className={`font-mono text-[11px] uppercase tracking-widest ${
+                    className={`font-mono text-[11px] uppercase tracking-widest transition-colors duration-300 ${
                       isLight ? "text-emerald-700" : "text-emerald-400"
                     }`}
                   >
@@ -594,9 +637,8 @@ export function LandingExperience() {
                     Explore live invoice matching and treasury accounts.
                   </h3>
                   <p
-                    className={`mt-1.5 max-w-xl text-sm ${
-                      isLight ? "text-[#475569]" : "text-[#94A3B8]"
-                    }`}
+                    style={{ color: "var(--vg-muted)" }}
+                    className="mt-1.5 max-w-xl text-sm"
                   >
                     Review flagged rate variances, multi-currency balances, and
                     audit-ready ledger postings in the seeded sandbox.
@@ -604,7 +646,7 @@ export function LandingExperience() {
                 </div>
                 <Link
                   href="/ap-reconciliation"
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-6 py-3.5 text-sm font-semibold tracking-tight transition-colors ${
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-6 py-3.5 text-sm font-semibold tracking-tight transition-colors duration-300 ${
                     isLight
                       ? "bg-[#090D16] text-white hover:bg-slate-800"
                       : "bg-[#F8FAFC] text-[#06070A] hover:bg-white"
@@ -613,25 +655,25 @@ export function LandingExperience() {
                   Launch Demo Workspace
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
-              </div>
+              </GlowCard>
             </div>
           </section>
 
           {/* Minimal Balanced Footer */}
           <footer
-            className={`border-t py-12 transition-colors duration-300 ${
-              isLight
-                ? "border-slate-200 bg-[#F8FAFC] text-[#090D16]"
-                : "border-white/10 bg-[#06070A] text-[#F8FAFC]"
-            }`}
+            style={{
+              borderColor: "var(--vg-border)",
+              backgroundColor: "var(--vg-bg)",
+              color: "var(--vg-fg)",
+            }}
+            className="border-t py-12"
           >
             <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
               <div>
                 <div className="text-sm font-semibold">Vanguard OS</div>
                 <p
-                  className={`mt-2 text-xs leading-relaxed ${
-                    isLight ? "text-[#475569]" : "text-[#94A3B8]"
-                  }`}
+                  style={{ color: "var(--vg-muted)" }}
+                  className="mt-2 text-xs leading-relaxed"
                 >
                   Corporate spend control, automated invoice matching, and
                   multi-currency treasury.
@@ -640,24 +682,30 @@ export function LandingExperience() {
 
               <div>
                 <div
-                  className={`font-mono text-[10px] uppercase tracking-wider ${
-                    isLight ? "text-[#475569]" : "text-[#94A3B8]"
-                  }`}
+                  style={{ color: "var(--vg-muted)" }}
+                  className="font-mono text-[10px] uppercase tracking-wider"
                 >
                   Platform
                 </div>
                 <ul
-                  className={`mt-3 space-y-2 text-xs ${
-                    isLight ? "text-[#475569]" : "text-[#94A3B8]"
-                  }`}
+                  style={{ color: "var(--vg-muted)" }}
+                  className="mt-3 space-y-2 text-xs"
                 >
                   <li>
-                    <a href="#global-network" className="hover:underline">
+                    <a
+                      href="#global-network"
+                      onClick={(e) => scrollToSection(e, "#global-network")}
+                      className="hover:underline"
+                    >
                       Global Settlement Globe
                     </a>
                   </li>
                   <li>
-                    <a href="#platform" className="hover:underline">
+                    <a
+                      href="#platform"
+                      onClick={(e) => scrollToSection(e, "#platform")}
+                      className="hover:underline"
+                    >
                       4-Layer Architecture
                     </a>
                   </li>
@@ -671,24 +719,30 @@ export function LandingExperience() {
 
               <div>
                 <div
-                  className={`font-mono text-[10px] uppercase tracking-wider ${
-                    isLight ? "text-[#475569]" : "text-[#94A3B8]"
-                  }`}
+                  style={{ color: "var(--vg-muted)" }}
+                  className="font-mono text-[10px] uppercase tracking-wider"
                 >
                   Solutions
                 </div>
                 <ul
-                  className={`mt-3 space-y-2 text-xs ${
-                    isLight ? "text-[#475569]" : "text-[#94A3B8]"
-                  }`}
+                  style={{ color: "var(--vg-muted)" }}
+                  className="mt-3 space-y-2 text-xs"
                 >
                   <li>
-                    <a href="#how-it-helps" className="hover:underline">
+                    <a
+                      href="#how-it-helps"
+                      onClick={(e) => scrollToSection(e, "#how-it-helps")}
+                      className="hover:underline"
+                    >
                       Workflows &amp; Savings
                     </a>
                   </li>
                   <li>
-                    <a href="#roi-calculator" className="hover:underline">
+                    <a
+                      href="#roi-calculator"
+                      onClick={(e) => scrollToSection(e, "#roi-calculator")}
+                      className="hover:underline"
+                    >
                       ROI Calculator
                     </a>
                   </li>
@@ -697,16 +751,14 @@ export function LandingExperience() {
 
               <div>
                 <div
-                  className={`font-mono text-[10px] uppercase tracking-wider ${
-                    isLight ? "text-[#475569]" : "text-[#94A3B8]"
-                  }`}
+                  style={{ color: "var(--vg-muted)" }}
+                  className="font-mono text-[10px] uppercase tracking-wider"
                 >
                   Coverage
                 </div>
                 <div
-                  className={`mt-3 space-y-1.5 font-mono text-[11px] tabular-nums ${
-                    isLight ? "text-[#475569]" : "text-[#94A3B8]"
-                  }`}
+                  style={{ color: "var(--vg-muted)" }}
+                  className="mt-3 space-y-1.5 font-mono text-[11px] tabular-nums"
                 >
                   <div>Precision: Exact Cent</div>
                   <div>Audit Trail: Verifiable</div>
@@ -716,11 +768,11 @@ export function LandingExperience() {
             </div>
 
             <div
-              className={`mx-auto mt-10 flex max-w-7xl flex-col items-start justify-between gap-3 border-t px-4 pt-6 font-mono text-[11px] sm:flex-row sm:items-center sm:px-6 lg:px-8 ${
-                isLight
-                  ? "border-slate-200 text-[#475569]"
-                  : "border-white/10 text-[#94A3B8]"
-              }`}
+              style={{
+                borderColor: "var(--vg-border)",
+                color: "var(--vg-muted)",
+              }}
+              className="mx-auto mt-10 flex max-w-7xl flex-col items-start justify-between gap-3 border-t px-4 pt-6 font-mono text-[11px] sm:flex-row sm:items-center sm:px-6 lg:px-8"
             >
               <span>Vanguard Treasury &amp; Spend OS</span>
               <span>Corporate Spend &amp; Multi-Currency Treasury</span>

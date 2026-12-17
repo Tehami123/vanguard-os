@@ -4,20 +4,26 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Line, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import { GLOBE_CITIES, type GlobeCityNode } from "./types";
+import { GLOBE_CITIES, type GlobeCityNode, type NavThemeMode } from "./types";
 
 export interface TreasuryGlobeSceneProps {
   selectedCityId: string;
   onSelectCity: (cityId: string) => void;
   onHoverCity: (cityId: string | null) => void;
   calloutRef: React.RefObject<HTMLDivElement | null>;
+  themeMode?: NavThemeMode;
+  reducedMotion?: boolean;
   onContextLost?: () => void;
   onReady?: () => void;
 }
 
 const GLOBE_RADIUS = 1.66;
 
-function latLonToVector3(lat: number, lon: number, radius: number): THREE.Vector3 {
+function latLonToVector3(
+  lat: number,
+  lon: number,
+  radius: number,
+): THREE.Vector3 {
   const phi = (90 - lat) * (Math.PI / 180);
   const theta = (lon + 180) * (Math.PI / 180);
   const x = -radius * Math.sin(phi) * Math.cos(theta);
@@ -54,14 +60,16 @@ const CORRIDOR_PAIRS: readonly {
 ];
 
 /**
- * Procedural Fresnel atmospheric rim glow using a lightweight GLSL ShaderMaterial.
+ * Procedural Fresnel atmospheric rim glow with clean resource disposal.
  */
-function AtmosphereRim() {
-  const material = useMemo(() => {
-    return new THREE.ShaderMaterial({
+function AtmosphereRim({ isLight }: { isLight: boolean }) {
+  const { geometry, material } = useMemo(() => {
+    const geom = new THREE.SphereGeometry(GLOBE_RADIUS + 0.042, 48, 48);
+    const mat = new THREE.ShaderMaterial({
       uniforms: {
         uColorInner: { value: new THREE.Color("#10b981") },
         uColorOuter: { value: new THREE.Color("#38bdf8") },
+        uStrength: { value: isLight ? 0.48 : 0.42 },
       },
       vertexShader: `
         varying vec3 vNormal;
@@ -76,12 +84,13 @@ function AtmosphereRim() {
       fragmentShader: `
         uniform vec3 uColorInner;
         uniform vec3 uColorOuter;
+        uniform float uStrength;
         varying vec3 vNormal;
         varying vec3 vViewDir;
         void main() {
-          float fresnel = pow(1.0 - max(dot(normalize(vNormal), normalize(vViewDir)), 0.0), 3.4);
-          vec3 glowColor = mix(uColorInner, uColorOuter, fresnel * 0.6);
-          gl_FragColor = vec4(glowColor, fresnel * 0.42);
+          float fresnel = pow(1.0 - max(dot(normalize(vNormal), normalize(vViewDir)), 0.0), 3.3);
+          vec3 glowColor = mix(uColorInner, uColorOuter, fresnel * 0.62);
+          gl_FragColor = vec4(glowColor, fresnel * uStrength);
         }
       `,
       transparent: true,
@@ -89,19 +98,17 @@ function AtmosphereRim() {
       depthWrite: false,
       side: THREE.FrontSide,
     });
-  }, []);
+    return { geometry: geom, material: mat };
+  }, [isLight]);
 
   useEffect(() => {
     return () => {
+      geometry.dispose();
       material.dispose();
     };
-  }, [material]);
+  }, [geometry, material]);
 
-  return (
-    <mesh material={material}>
-      <sphereGeometry args={[GLOBE_RADIUS + 0.035, 48, 48]} />
-    </mesh>
-  );
+  return <mesh geometry={geometry} material={material} />;
 }
 
 /**
@@ -126,13 +133,12 @@ function FibonacciPointCloud() {
       positions[i * 3 + 1] = y * (GLOBE_RADIUS + 0.01);
       positions[i * 3 + 2] = z * (GLOBE_RADIUS + 0.01);
 
-      // Deterministic pseudo-continental density modulation
       const wave =
         Math.sin(x * 3.1 + z * 2.4) * Math.cos(y * 2.8 - x * 1.7) +
         0.4 * Math.sin(z * 5.2 + y * 3.5);
       const isCluster = wave > 0.05;
-      alphas[i] = isCluster ? 0.85 : 0.24;
-      sizes[i] = isCluster ? 3.2 : 1.9;
+      alphas[i] = isCluster ? 0.88 : 0.24;
+      sizes[i] = isCluster ? 3.25 : 1.9;
     }
 
     const geom = new THREE.BufferGeometry();
@@ -164,7 +170,7 @@ function FibonacciPointCloud() {
           float dist = length(gl_PointCoord - vec2(0.5));
           if (dist > 0.5) discard;
           float soft = smoothstep(0.5, 0.15, dist);
-          vec3 col = mix(uColorBase, uColorHighlight, smoothstep(0.35, 0.85, vAlpha) * 0.45);
+          vec3 col = mix(uColorBase, uColorHighlight, smoothstep(0.35, 0.85, vAlpha) * 0.48);
           gl_FragColor = vec4(col, vAlpha * soft);
         }
       `,
@@ -189,12 +195,11 @@ function FibonacciPointCloud() {
  * Crisp procedural latitude / longitude hairline grid lines.
  */
 function GraticuleLines() {
-  const geometry = useMemo(() => {
+  const { geometry, material } = useMemo(() => {
     const verts: number[] = [];
     const radius = GLOBE_RADIUS + 0.004;
     const segments = 64;
 
-    // Parallels every 30 degrees
     for (let lat = -60; lat <= 60; lat += 30) {
       for (let i = 0; i < segments; i += 1) {
         const lonA = (i / segments) * 360 - 180;
@@ -205,7 +210,6 @@ function GraticuleLines() {
       }
     }
 
-    // Meridians every 30 degrees
     for (let lon = -180; lon < 180; lon += 30) {
       for (let i = 0; i < segments; i += 1) {
         const latA = (i / segments) * 180 - 90;
@@ -218,20 +222,22 @@ function GraticuleLines() {
 
     const geom = new THREE.BufferGeometry();
     geom.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
-    return geom;
+    const mat = new THREE.LineBasicMaterial({
+      color: "#1e293b",
+      transparent: true,
+      opacity: 0.38,
+    });
+    return { geometry: geom, material: mat };
   }, []);
 
   useEffect(() => {
     return () => {
       geometry.dispose();
+      material.dispose();
     };
-  }, [geometry]);
+  }, [geometry, material]);
 
-  return (
-    <lineSegments geometry={geometry}>
-      <lineBasicMaterial color="#1e293b" transparent opacity={0.34} />
-    </lineSegments>
-  );
+  return <lineSegments geometry={geometry} material={material} />;
 }
 
 interface CityMarkerProps {
@@ -239,6 +245,7 @@ interface CityMarkerProps {
   position: THREE.Vector3;
   isSelected: boolean;
   isHovered: boolean;
+  reducedMotion: boolean;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
 }
@@ -248,12 +255,27 @@ function CityMarker({
   position,
   isSelected,
   isHovered,
+  reducedMotion,
   onSelect,
   onHover,
 }: CityMarkerProps) {
+  const stemRef = useRef<THREE.Mesh | null>(null);
+  const coreRef = useRef<THREE.Mesh | null>(null);
+  const coreMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
   const haloRef = useRef<THREE.Mesh | null>(null);
+  const haloMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
   const surfaceRingRef = useRef<THREE.Mesh | null>(null);
+  const reticleRef = useRef<THREE.Mesh | null>(null);
+
   const active = isSelected || isHovered;
+  const targetColor = useMemo(
+    () => new THREE.Color(active ? "#34d399" : "#cbd5e1"),
+    [active],
+  );
+  const targetEmissive = useMemo(
+    () => new THREE.Color(active ? "#10b981" : "#38bdf8"),
+    [active],
+  );
 
   const orientationQuat = useMemo(() => {
     const up = new THREE.Vector3(0, 1, 0);
@@ -261,17 +283,95 @@ function CityMarker({
     return new THREE.Quaternion().setFromUnitVectors(up, normal);
   }, [position]);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
-    if (haloRef.current) {
-      const pulse = 1 + Math.sin(t * 3.4) * 0.24;
-      const scale = active ? pulse * 1.45 : 0.92;
-      haloRef.current.scale.set(scale, scale, scale);
+    const d = Math.min(delta, 0.05);
+
+    const targetStemScale = active ? 2.1 : 1.0;
+    if (stemRef.current) {
+      stemRef.current.scale.y = THREE.MathUtils.damp(
+        stemRef.current.scale.y,
+        targetStemScale,
+        10,
+        d,
+      );
+      stemRef.current.position.y = stemRef.current.scale.y * 0.026;
     }
+
+    const targetCoreY = active ? 0.11 : 0.052;
+    const targetCoreScale = active ? 1.38 : 1.0;
+    if (coreRef.current) {
+      coreRef.current.position.y = THREE.MathUtils.damp(
+        coreRef.current.position.y,
+        targetCoreY,
+        10,
+        d,
+      );
+      const nextScale = THREE.MathUtils.damp(
+        coreRef.current.scale.x,
+        targetCoreScale,
+        10,
+        d,
+      );
+      coreRef.current.scale.setScalar(nextScale);
+    }
+
+    if (coreMatRef.current) {
+      coreMatRef.current.color.lerp(targetColor, Math.min(1, d * 9));
+      coreMatRef.current.emissive.lerp(targetEmissive, Math.min(1, d * 9));
+      coreMatRef.current.emissiveIntensity = THREE.MathUtils.damp(
+        coreMatRef.current.emissiveIntensity,
+        active ? 0.95 : 0.22,
+        10,
+        d,
+      );
+    }
+
+    if (haloRef.current && haloMatRef.current) {
+      const pulse = reducedMotion ? 1.0 : 1 + Math.sin(t * 3.4) * 0.2;
+      const targetHalo = active ? pulse * 1.48 : 0.92;
+      const nextHalo = THREE.MathUtils.damp(
+        haloRef.current.scale.x,
+        targetHalo,
+        9,
+        d,
+      );
+      haloRef.current.scale.setScalar(nextHalo);
+      haloRef.current.position.y = coreRef.current
+        ? coreRef.current.position.y
+        : targetCoreY;
+      haloMatRef.current.opacity = THREE.MathUtils.damp(
+        haloMatRef.current.opacity,
+        active ? 0.34 : 0.12,
+        9,
+        d,
+      );
+    }
+
     if (surfaceRingRef.current) {
-      const ringPulse = 1 + Math.sin(t * 2.6 + 1.0) * 0.16;
-      const ringScale = active ? ringPulse * 1.3 : 0.85;
-      surfaceRingRef.current.scale.set(ringScale, ringScale, ringScale);
+      const ringPulse = reducedMotion ? 1.0 : 1 + Math.sin(t * 2.6 + 1.0) * 0.14;
+      const targetRing = active ? ringPulse * 1.32 : 0.88;
+      const nextRing = THREE.MathUtils.damp(
+        surfaceRingRef.current.scale.x,
+        targetRing,
+        9,
+        d,
+      );
+      surfaceRingRef.current.scale.setScalar(nextRing);
+    }
+
+    if (reticleRef.current) {
+      const targetReticle = isSelected ? 1.0 : 0.001;
+      const nextReticle = THREE.MathUtils.damp(
+        reticleRef.current.scale.x,
+        targetReticle,
+        10,
+        d,
+      );
+      reticleRef.current.scale.setScalar(nextReticle);
+      if (!reducedMotion && isSelected) {
+        reticleRef.current.rotation.z += d * 0.9;
+      }
     }
   });
 
@@ -294,51 +394,78 @@ function CityMarker({
 
   return (
     <group position={position} quaternion={orientationQuat}>
-      {/* Vertical beacon stem */}
-      <mesh position={[0, active ? 0.055 : 0.025, 0]}>
-        <cylinderGeometry
-          args={[0.008, 0.012, active ? 0.11 : 0.05, 8]}
-        />
-        <meshBasicMaterial
+      {/* Precision machined vertical beacon stem */}
+      <mesh ref={stemRef} position={[0, 0.026, 0]}>
+        <cylinderGeometry args={[0.008, 0.012, 0.052, 10]} />
+        <meshStandardMaterial
           color={active ? "#34d399" : "#94a3b8"}
-          transparent
-          opacity={active ? 0.9 : 0.55}
+          emissive={active ? "#10b981" : "#334155"}
+          emissiveIntensity={active ? 0.55 : 0.1}
+          metalness={0.82}
+          roughness={0.22}
         />
       </mesh>
 
-      {/* Surface anchor ring */}
+      {/* Surface anchor collar ring */}
       <mesh
         ref={surfaceRingRef}
         position={[0, 0.005, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
       >
-        <ringGeometry args={[0.048, 0.068, 24]} />
+        <ringGeometry args={[0.048, 0.068, 28]} />
         <meshBasicMaterial
           color={active ? "#10b981" : "#38bdf8"}
           side={THREE.DoubleSide}
           transparent
-          opacity={active ? 0.72 : 0.28}
+          opacity={active ? 0.78 : 0.28}
         />
       </mesh>
 
-      {/* Elevated interactive beacon core */}
+      {/* Active selection precision reticle */}
       <mesh
-        position={[0, active ? 0.11 : 0.05, 0]}
+        ref={reticleRef}
+        position={[0, 0.008, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        scale={isSelected ? 1 : 0.001}
+      >
+        <ringGeometry args={[0.095, 0.108, 6]} />
+        <meshBasicMaterial
+          color="#34d399"
+          side={THREE.DoubleSide}
+          transparent
+          opacity={0.7}
+        />
+      </mesh>
+
+      {/* Elevated interactive metallic-optical beacon core */}
+      <mesh
+        ref={coreRef}
+        position={[0, 0.052, 0]}
         onPointerOver={handlePointerOver}
         onPointerOut={handlePointerOut}
         onClick={handleClick}
       >
-        <sphereGeometry args={[active ? 0.058 : 0.04, 16, 16]} />
-        <meshBasicMaterial color={active ? "#34d399" : "#e2e8f0"} />
+        <sphereGeometry args={[0.042, 20, 20]} />
+        <meshPhysicalMaterial
+          ref={coreMatRef}
+          color="#cbd5e1"
+          emissive="#38bdf8"
+          emissiveIntensity={0.22}
+          metalness={0.58}
+          roughness={0.18}
+          clearcoat={0.7}
+          clearcoatRoughness={0.12}
+        />
       </mesh>
 
       {/* Pulsing aura around beacon */}
-      <mesh ref={haloRef} position={[0, active ? 0.11 : 0.05, 0]}>
-        <sphereGeometry args={[0.072, 14, 14]} />
+      <mesh ref={haloRef} position={[0, 0.052, 0]}>
+        <sphereGeometry args={[0.072, 16, 16]} />
         <meshBasicMaterial
+          ref={haloMatRef}
           color={active ? "#10b981" : "#38bdf8"}
           transparent
-          opacity={active ? 0.34 : 0.14}
+          opacity={0.12}
         />
       </mesh>
     </group>
@@ -350,17 +477,23 @@ function GlobeRig({
   onSelectCity,
   onHoverCity,
   calloutRef,
+  isLight,
+  reducedMotion,
 }: {
   selectedCityId: string;
   onSelectCity: (id: string) => void;
   onHoverCity: (id: string | null) => void;
   calloutRef: React.RefObject<HTMLDivElement | null>;
+  isLight: boolean;
+  reducedMotion: boolean;
 }) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
   const globeGroupRef = useRef<THREE.Group | null>(null);
+  const outerRingRef = useRef<THREE.Mesh | null>(null);
   const pulseMeshRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const tempArcPoint = useMemo(() => new THREE.Vector3(), []);
   const projVec = useMemo(() => new THREE.Vector3(), []);
   const worldNormalVec = useMemo(() => new THREE.Vector3(), []);
   const toCamVec = useMemo(() => new THREE.Vector3(), []);
@@ -389,7 +522,7 @@ function GlobeRig({
 
       const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
       const sampled = curve
-        .getPoints(40)
+        .getPoints(44)
         .map((p): [number, number, number] => [p.x, p.y, p.z]);
 
       return [
@@ -409,15 +542,23 @@ function GlobeRig({
 
   const activeFocusId = hoveredId ?? selectedCityId;
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
+    const d = Math.min(delta, 0.05);
+
     arcs.forEach((arc, index) => {
       const mesh = pulseMeshRefs.current[index];
       if (!mesh) return;
-      const progress = (t * arc.speed + arc.phase) % 1;
-      const pt = arc.curve.getPointAt(progress);
-      mesh.position.copy(pt);
+      const progress = reducedMotion
+        ? (0.5 + arc.phase) % 1
+        : (t * arc.speed + arc.phase) % 1;
+      arc.curve.getPointAt(progress, tempArcPoint);
+      mesh.position.copy(tempArcPoint);
     });
+
+    if (outerRingRef.current && !reducedMotion) {
+      outerRingRef.current.rotation.z += d * 0.08;
+    }
 
     // Update pure DOM floating callout without nested React roots
     const calloutEl = calloutRef.current;
@@ -460,24 +601,43 @@ function GlobeRig({
 
   return (
     <>
-      <ambientLight intensity={0.65} />
-      <directionalLight position={[5, 4, 5]} intensity={1.35} color="#f8fafc" />
-      <directionalLight position={[-5, -2, -4]} intensity={0.95} color="#38bdf8" />
-      <pointLight position={[0, 3.2, 2]} intensity={1.15} color="#10b981" />
+      {/* Balanced 4-point institutional studio lighting rig */}
+      <ambientLight intensity={isLight ? 0.48 : 0.36} />
+      <hemisphereLight
+        args={[isLight ? "#e2e8f0" : "#cbd5e1", "#04070d", 0.58]}
+      />
+      <directionalLight
+        position={[5.5, 6.2, 5.2]}
+        intensity={isLight ? 2.0 : 1.85}
+        color="#f8fafc"
+      />
+      <directionalLight
+        position={[-5.5, 2.5, -4.8]}
+        intensity={1.55}
+        color="#38bdf8"
+      />
+      <directionalLight
+        position={[0.5, -4.5, -5.0]}
+        intensity={0.75}
+        color="#94a3b8"
+      />
+      <pointLight position={[0, 3.2, 2.4]} intensity={1.25} color="#10b981" />
 
       <group ref={globeGroupRef} rotation={[0.18, -0.85, 0]}>
-        {/* Dark obsidian inner globe */}
+        {/* Precision dark obsidian inner globe with subtle clearcoat */}
         <mesh>
-          <sphereGeometry args={[GLOBE_RADIUS, 48, 48]} />
-          <meshStandardMaterial
-            color="#06090f"
-            roughness={0.82}
-            metalness={0.28}
+          <sphereGeometry args={[GLOBE_RADIUS, 56, 56]} />
+          <meshPhysicalMaterial
+            color={isLight ? "#0b1220" : "#060a12"}
+            roughness={0.56}
+            metalness={0.38}
+            clearcoat={0.38}
+            clearcoatRoughness={0.28}
           />
         </mesh>
 
         {/* Custom GLSL Fresnel rim glow */}
-        <AtmosphereRim />
+        <AtmosphereRim isLight={isLight} />
 
         {/* Crisp procedural lat/lon graticule */}
         <GraticuleLines />
@@ -487,21 +647,25 @@ function GlobeRig({
 
         {/* Subtle equatorial & inclined orbital telemetry rings */}
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[GLOBE_RADIUS + 0.24, GLOBE_RADIUS + 0.25, 72]} />
+          <ringGeometry
+            args={[GLOBE_RADIUS + 0.24, GLOBE_RADIUS + 0.252, 84]}
+          />
           <meshBasicMaterial
             color="#10b981"
             side={THREE.DoubleSide}
             transparent
-            opacity={0.18}
+            opacity={0.22}
           />
         </mesh>
-        <mesh rotation={[0.35, 0.4, 0]}>
-          <ringGeometry args={[GLOBE_RADIUS + 0.32, GLOBE_RADIUS + 0.328, 72]} />
+        <mesh ref={outerRingRef} rotation={[0.35, 0.4, 0]}>
+          <ringGeometry
+            args={[GLOBE_RADIUS + 0.32, GLOBE_RADIUS + 0.33, 84]}
+          />
           <meshBasicMaterial
             color="#38bdf8"
             side={THREE.DoubleSide}
             transparent
-            opacity={0.12}
+            opacity={0.14}
           />
         </mesh>
 
@@ -514,9 +678,9 @@ function GlobeRig({
               <Line
                 points={arc.points}
                 color={isHighlighted ? arc.color : "#334155"}
-                lineWidth={isHighlighted ? 2.0 : 0.85}
+                lineWidth={isHighlighted ? 2.15 : 0.85}
                 transparent
-                opacity={isHighlighted ? 0.92 : 0.36}
+                opacity={isHighlighted ? 0.94 : 0.36}
               />
               <mesh
                 ref={(el) => {
@@ -524,12 +688,12 @@ function GlobeRig({
                 }}
               >
                 <sphereGeometry
-                  args={[isHighlighted ? 0.038 : 0.022, 10, 10]}
+                  args={[isHighlighted ? 0.038 : 0.022, 12, 12]}
                 />
                 <meshBasicMaterial
                   color={arc.color}
                   transparent
-                  opacity={isHighlighted ? 1 : 0.5}
+                  opacity={isHighlighted ? 1 : 0.52}
                 />
               </mesh>
             </group>
@@ -547,6 +711,7 @@ function GlobeRig({
               position={pos}
               isSelected={selectedCityId === city.id}
               isHovered={hoveredId === city.id}
+              reducedMotion={reducedMotion}
               onSelect={onSelectCity}
               onHover={handleHover}
             />
@@ -560,8 +725,8 @@ function GlobeRig({
         enableDamping
         dampingFactor={0.055}
         rotateSpeed={0.65}
-        autoRotate={hoveredId === null && !isDragging}
-        autoRotateSpeed={0.5}
+        autoRotate={!reducedMotion && hoveredId === null && !isDragging}
+        autoRotateSpeed={0.48}
         onStart={() => setIsDragging(true)}
         onEnd={() => setIsDragging(false)}
       />
@@ -574,9 +739,30 @@ export function TreasuryGlobeScene({
   onSelectCity,
   onHoverCity,
   calloutRef,
+  themeMode = "dark",
+  reducedMotion = false,
   onContextLost,
   onReady,
 }: TreasuryGlobeSceneProps) {
+  const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
+  const onContextLostRef = useRef(onContextLost);
+
+  useEffect(() => {
+    onContextLostRef.current = onContextLost;
+  }, [onContextLost]);
+
+  useEffect(() => {
+    if (!canvasEl) return;
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      onContextLostRef.current?.();
+    };
+    canvasEl.addEventListener("webglcontextlost", handleContextLost);
+    return () => {
+      canvasEl.removeEventListener("webglcontextlost", handleContextLost);
+    };
+  }, [canvasEl]);
+
   useEffect(() => {
     return () => {
       document.body.style.cursor = "auto";
@@ -591,12 +777,11 @@ export function TreasuryGlobeScene({
         antialias: true,
         alpha: true,
         powerPreference: "high-performance",
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.08,
       }}
       onCreated={({ gl }) => {
-        gl.domElement.addEventListener("webglcontextlost", (event) => {
-          event.preventDefault();
-          onContextLost?.();
-        });
+        setCanvasEl(gl.domElement);
         onReady?.();
       }}
       className="h-full w-full"
@@ -606,6 +791,8 @@ export function TreasuryGlobeScene({
         onSelectCity={onSelectCity}
         onHoverCity={onHoverCity}
         calloutRef={calloutRef}
+        isLight={themeMode === "light"}
+        reducedMotion={reducedMotion}
       />
     </Canvas>
   );
