@@ -130,14 +130,19 @@ function GlobeFallback({
 }
 
 interface TreasuryGlobeProps {
+  themeMode?: "dark" | "light";
   onSceneReady?: () => void;
 }
 
-export function TreasuryGlobe({ onSceneReady }: TreasuryGlobeProps) {
+export function TreasuryGlobe({
+  themeMode = "dark",
+  onSceneReady,
+}: TreasuryGlobeProps) {
   const [selectedCityId, setSelectedCityId] = useState<string>("nyc");
   const [hoveredCityId, setHoveredCityId] = useState<string | null>(null);
   const [webglFailed, setWebglFailed] = useState<boolean>(false);
   const calloutRef = useRef<HTMLDivElement | null>(null);
+  const isLight = themeMode === "light";
 
   const webglSupported = useSyncExternalStore(
     subscribeNoop,
@@ -151,7 +156,13 @@ export function TreasuryGlobe({ onSceneReady }: TreasuryGlobeProps) {
     GLOBE_CITIES.find((c) => c.id === activeCityId) ?? GLOBE_CITIES[0];
 
   return (
-    <div className="relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#090B10]/85 shadow-[0_30px_90px_rgba(0,0,0,0.7)]">
+    <div
+      className={`relative flex flex-col overflow-hidden rounded-2xl border bg-[#090B10] text-zinc-100 transition-all duration-300 ${
+        isLight
+          ? "border-slate-200 shadow-[0_24px_70px_rgba(15,23,42,0.18)]"
+          : "border-white/10 shadow-[0_30px_90px_rgba(0,0,0,0.7)]"
+      }`}
+    >
       {/* Subtle top glow */}
       <div
         aria-hidden="true"

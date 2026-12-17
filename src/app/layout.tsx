@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Vanguard OS — Institutional Treasury & Spend Operating System",
+  title: "Vanguard OS — Corporate Spend & Multi-Currency Treasury",
   description:
-    "Automated 3-way AP reconciliation, programmable corporate spend controls, and double-entry multi-currency treasury with SHA-256 audit verification.",
+    "Automated invoice matching, corporate spend controls, and multi-currency treasury accounts with instant audit readiness.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#050608] font-sans text-[#F8FAFC] selection:bg-emerald-500/20 selection:text-emerald-200">
+      <body className="min-h-full flex flex-col bg-[#06070A] font-sans text-[#F8FAFC] selection:bg-emerald-500/20 selection:text-emerald-200">
         {children}
       </body>
     </html>

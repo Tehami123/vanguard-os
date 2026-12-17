@@ -7,7 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { Layers, ShieldCheck, Terminal } from "lucide-react";
 import { usePrefersReducedMotion } from "./SmoothScrollProvider";
-import { ARCHITECTURE_LAYERS, type NavThemeMode } from "./types";
+import { ARCHITECTURE_LAYERS } from "./types";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,9 +24,9 @@ const ArchitectureStackScene = dynamic(
 
 function StackLoadingPlaceholder() {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-2">
-      <div className="h-7 w-7 animate-spin rounded-full border-2 border-slate-400/30 border-t-emerald-500" />
-      <span className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
+    <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#0E1117]">
+      <div className="h-7 w-7 animate-spin rounded-full border-2 border-white/15 border-t-emerald-400" />
+      <span className="font-mono text-[11px] uppercase tracking-wider text-[#94A3B8]">
         Loading 3D Architecture Stack...
       </span>
     </div>
@@ -91,14 +91,12 @@ function subscribeNoop(): () => void {
 }
 
 interface ArchitectureStack3DProps {
-  themeMode?: NavThemeMode;
   onSceneReady?: () => void;
 }
 
 export function ArchitectureStack3D({
-  themeMode = "light",
   onSceneReady,
-}: ArchitectureStack3DProps) {
+}: ArchitectureStack3DProps = {}) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const scrollProgressRef = useRef<number>(0.35);
   const lastActiveRef = useRef<number>(0);
@@ -113,7 +111,6 @@ export function ArchitectureStack3D({
     getServerWebglSnapshot,
   );
   const webglReady = webglSupported === true && !webglFailed;
-  const isLight = themeMode === "light";
 
   useGSAP(
     () => {
@@ -160,80 +157,38 @@ export function ArchitectureStack3D({
     <section
       id="platform"
       ref={sectionRef}
-      className="relative scroll-mt-16 py-20 sm:py-28"
+      className="relative scroll-mt-16 bg-[#06070A] py-20 text-[#F8FAFC] sm:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div
-          className={`rounded-2xl border p-6 transition-colors duration-300 sm:p-8 lg:p-10 ${
-            isLight
-              ? "border-slate-200 bg-white text-slate-950 shadow-[0_24px_70px_rgba(15,23,42,0.07)]"
-              : "border-white/10 bg-[#090B0E] text-zinc-100 shadow-2xl"
-          }`}
-        >
+        <div className="rounded-2xl border border-white/10 bg-[#0E1117] p-6 shadow-[0_28px_80px_rgba(0,0,0,0.65)] sm:p-8 lg:p-10">
           {/* Header */}
-          <div
-            className={`flex flex-col justify-between gap-4 border-b pb-6 transition-colors duration-300 md:flex-row md:items-end ${
-              isLight ? "border-slate-200" : "border-white/10"
-            }`}
-          >
+          <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end">
             <div>
-              <div
-                className={`inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest ${
-                  isLight ? "text-emerald-700" : "text-emerald-400"
-                }`}
-              >
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-emerald-400">
                 <Layers className="h-3.5 w-3.5" />
-                PINNED 4-LAYER SYSTEM ARCHITECTURE
+                PLATFORM ARCHITECTURE
               </div>
-              <h2
-                className={`mt-2 text-2xl font-semibold tracking-tight sm:text-3xl ${
-                  isLight ? "text-slate-950" : "text-zinc-50"
-                }`}
-              >
-                Scroll to explode the deterministic treasury stack.
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#F8FAFC] sm:text-3xl">
+                Four coordinated controls from bill intake to audit.
               </h2>
             </div>
-            <span
-              className={`font-mono text-[11px] tabular-nums ${
-                isLight ? "text-slate-500" : "text-zinc-400"
-              }`}
-            >
+            <span className="font-mono text-[11px] tabular-nums text-[#94A3B8]">
               LAYER {activeLayer.indexLabel} / 04 · CLICK OR SCROLL TO INSPECT
             </span>
           </div>
 
           {/* 3D Canvas + Synchronized Descriptive Layers */}
           <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            {/* Left: R3F Exploded 3D Hardware Plates */}
-            <div
-              className={`relative h-[370px] w-full overflow-hidden rounded-xl border transition-colors duration-300 sm:h-[440px] lg:col-span-6 ${
-                isLight
-                  ? "border-slate-200 bg-[#F8FAFC]"
-                  : "border-white/10 bg-[#050608]"
-              }`}
-            >
+            {/* Left: Dark R3F Exploded 3D Hardware Plates */}
+            <div className="relative h-[370px] w-full overflow-hidden rounded-xl border border-white/10 bg-[#06070A] sm:h-[440px] lg:col-span-6">
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 ${
-                  isLight
-                    ? "bg-[radial-gradient(circle_at_50%_45%,rgba(15,23,42,0.045),transparent_70%)]"
-                    : "bg-[radial-gradient(circle_at_50%_45%,rgba(16,185,129,0.1),transparent_65%)]"
-                }`}
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(16,185,129,0.12),transparent_68%)]"
               />
 
               {/* Top active layer badge */}
-              <div
-                className={`pointer-events-none absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider backdrop-blur-sm transition-colors duration-300 ${
-                  isLight
-                    ? "border-slate-200 bg-white/90 text-slate-800 shadow-sm"
-                    : "border-white/10 bg-[#050608]/85 text-zinc-300"
-                }`}
-              >
-                <Terminal
-                  className={`h-3 w-3 ${
-                    isLight ? "text-emerald-600" : "text-emerald-400"
-                  }`}
-                />
+              <div className="pointer-events-none absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded border border-white/10 bg-[#0E1117]/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#F8FAFC] backdrop-blur-sm">
+                <Terminal className="h-3 w-3 text-emerald-400" />
                 <span className="tabular-nums">
                   {activeLayer.indexLabel} · {activeLayer.title}
                 </span>
@@ -246,7 +201,6 @@ export function ArchitectureStack3D({
                   <ArchitectureStackScene
                     scrollProgressRef={scrollProgressRef}
                     activeIndex={activeIndex}
-                    themeMode={themeMode}
                     onSelectIndex={handleSelectLayer}
                     onContextLost={() => setWebglFailed(true)}
                     onReady={onSceneReady}
@@ -261,12 +215,8 @@ export function ArchitectureStack3D({
                       onClick={() => handleSelectLayer(idx)}
                       className={`rounded border px-4 py-3 text-left font-mono text-xs tabular-nums transition-colors ${
                         idx === activeIndex
-                          ? isLight
-                            ? "border-emerald-600 bg-emerald-50 text-emerald-900"
-                            : "border-emerald-500/45 bg-emerald-500/10 text-emerald-300"
-                          : isLight
-                            ? "border-slate-200 bg-white text-slate-600"
-                            : "border-white/10 bg-white/[0.02] text-zinc-400"
+                          ? "border-emerald-500/45 bg-emerald-500/10 text-emerald-300"
+                          : "border-white/10 bg-[#0E1117] text-[#94A3B8] hover:border-white/25 hover:text-[#F8FAFC]"
                       }`}
                     >
                       {layer.indexLabel} · {layer.title}
@@ -276,13 +226,7 @@ export function ArchitectureStack3D({
               )}
 
               {/* Bottom sample telemetry bar */}
-              <div
-                className={`pointer-events-none absolute inset-x-3 bottom-3 z-10 flex items-center justify-between gap-2 rounded border px-3 py-2 font-mono text-[11px] tabular-nums backdrop-blur-sm transition-colors duration-300 ${
-                  isLight
-                    ? "border-slate-200 bg-white/92 text-slate-900 shadow-sm"
-                    : "border-white/10 bg-[#050608]/90 text-emerald-300"
-                }`}
-              >
+              <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex items-center justify-between gap-2 rounded border border-white/10 bg-[#0E1117]/95 px-3 py-2 font-mono text-[11px] tabular-nums text-emerald-300 backdrop-blur-sm">
                 <span className="truncate">{activeLayer.sampleCode}</span>
                 <span
                   className="h-2 w-2 shrink-0 rounded-full"
@@ -291,7 +235,7 @@ export function ArchitectureStack3D({
               </div>
             </div>
 
-            {/* Right: 4 Theme-Matched Layer Cards */}
+            {/* Right: 4 High-Contrast Dark Layer Cards */}
             <div className="space-y-3 lg:col-span-6">
               {ARCHITECTURE_LAYERS.map((layer, idx) => {
                 const isActive = idx === activeIndex;
@@ -301,64 +245,34 @@ export function ArchitectureStack3D({
                     type="button"
                     onClick={() => handleSelectLayer(idx)}
                     className={`w-full rounded-xl border p-4 text-left transition-all duration-200 ${
-                      isLight
-                        ? isActive
-                          ? "-translate-y-0.5 border-emerald-600/55 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.08)]"
-                          : "border-slate-200 bg-slate-50/75 opacity-80 hover:border-slate-300 hover:bg-white hover:opacity-100"
-                        : isActive
-                          ? "-translate-y-0.5 border-emerald-500/45 bg-[#11141A] shadow-[0_0_28px_rgba(16,185,129,0.08)]"
-                          : "border-white/10 bg-white/[0.02] opacity-75 hover:border-white/20 hover:opacity-100"
+                      isActive
+                        ? "-translate-y-0.5 border-emerald-500/50 bg-[#141924] shadow-[0_0_32px_rgba(16,185,129,0.1)]"
+                        : "border-white/10 bg-[#06070A]/75 opacity-80 hover:border-white/20 hover:bg-[#0E1117] hover:opacity-100"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         <span
                           className={`inline-flex h-6 w-6 items-center justify-center rounded border font-mono text-[11px] font-semibold tabular-nums transition-colors ${
-                            isLight
-                              ? isActive
-                                ? "border-slate-300 bg-slate-950 text-white"
-                                : "border-slate-200 bg-white text-slate-500"
-                              : isActive
-                                ? "border-white/20 bg-[#050608]"
-                                : "border-white/15 bg-transparent text-zinc-400"
+                            isActive
+                              ? "border-white/20 bg-[#06070A]"
+                              : "border-white/10 bg-[#0E1117] text-[#94A3B8]"
                           }`}
-                          style={
-                            !isLight && isActive
-                              ? { color: layer.accentHex }
-                              : undefined
-                          }
+                          style={isActive ? { color: layer.accentHex } : undefined}
                         >
                           {layer.indexLabel}
                         </span>
-                        <span
-                          className={`text-sm font-semibold ${
-                            isLight ? "text-slate-950" : "text-zinc-100"
-                          }`}
-                        >
+                        <span className="text-sm font-semibold text-[#F8FAFC]">
                           {layer.title}
                         </span>
                       </div>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10px] tabular-nums ${
-                          isLight
-                            ? "border-slate-200 bg-slate-100 text-slate-700"
-                            : "border-white/10 bg-[#050608] text-zinc-400"
-                        }`}
-                      >
-                        <ShieldCheck
-                          className={`h-3 w-3 ${
-                            isLight ? "text-emerald-600" : "text-emerald-400"
-                          }`}
-                        />
+                      <span className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#06070A] px-2 py-0.5 font-mono text-[10px] tabular-nums text-[#94A3B8]">
+                        <ShieldCheck className="h-3 w-3 text-emerald-400" />
                         {layer.invariant}
                       </span>
                     </div>
 
-                    <p
-                      className={`mt-2 text-xs leading-relaxed ${
-                        isLight ? "text-slate-600" : "text-zinc-400"
-                      }`}
-                    >
+                    <p className="mt-2 text-xs leading-relaxed text-[#94A3B8]">
                       {layer.description}
                     </p>
                   </button>

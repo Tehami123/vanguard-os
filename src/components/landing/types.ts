@@ -4,33 +4,6 @@ export type NavThemeMode = "dark" | "light";
 
 export type ThemePreference = "auto" | "dark" | "light";
 
-export interface VaultCurrencyProfile {
-  code: "USD" | "EUR" | "GBP" | "PKR";
-  label: string;
-  vaultName: string;
-  cardMasked: string;
-  balanceMinor: bigint;
-  dailyLimitMinor: bigint;
-  fxSpreadBps: number;
-  settlementRail: string;
-  cardFinishHex: string;
-  accentHex: string;
-  activeRule: string;
-}
-
-export interface PipelineStageSpec {
-  id: "contract" | "po" | "policy" | "ledger" | "audit";
-  step: string;
-  title: string;
-  shortLabel: string;
-  statusLabel: string;
-  statusTone: "emerald" | "amber" | "indigo";
-  latencyMs: string;
-  summary: string;
-  invariant: string;
-  fields: readonly { key: string; value: string; highlight?: boolean }[];
-}
-
 export interface GlobeCityNode {
   id: string;
   city: string;
@@ -112,7 +85,7 @@ const CURRENCY_PREFIX: Record<CurrencyCode, string> = {
 };
 
 /**
- * Formats integer minor-unit bigint values (e.g., 1420000n -> "$14,200.00")
+ * Formats integer minor-unit values (e.g., 1420000n -> "$14,200.00")
  * without converting monetary amounts to floating-point numbers.
  */
 export function formatMinorCurrency(
@@ -233,106 +206,106 @@ export const INDUSTRY_USE_CASES: readonly IndustryUseCase[] = [
   {
     id: "logistics",
     label: "Global Logistics",
-    headline: "Eliminate carrier detention surcharges & duplicate freight bills",
+    headline: "Catch carrier surcharges and duplicate freight bills",
     summary:
-      "Automatically match customs brokerage, ocean freight, and rail bills against master rate cards across USD, EUR, GBP, and PKR corridors.",
+      "Match ocean, rail, and customs bills against contracted rate cards across USD, EUR, GBP, and PKR.",
     metrics: [
       {
         label: "Overcharges Blocked",
         value: "1.42%",
-        detail: "Of total carrier AP spend",
+        detail: "Of total carrier spend",
       },
       {
-        label: "3-Way Auto-Match",
+        label: "Auto-Match Rate",
         value: "94.8%",
-        detail: "Zero-touch invoice clearance",
+        detail: "Zero-touch clearance",
       },
       {
         label: "Month-End Close",
         value: "1.4 Days",
-        detail: "Down from 11 business days",
+        detail: "Down from 11 days",
       },
     ],
     workflowHighlight:
-      "Contract rate-cap rules flag unauthorized fuel & demurrage surcharges before approval routing.",
+      "Contract rate rules pause unauthorized fuel and detention surcharges before payout.",
   },
   {
     id: "wholesale",
     label: "Wholesale Distribution",
-    headline: "Stop partial-shipment invoice drift across thousands of SKUs",
+    headline: "Prevent partial-shipment billing drift across SKUs",
     summary:
-      "Enforce strict purchase order quantity and unit-cost tolerances across regional warehouses and multi-currency suppliers.",
+      "Enforce purchase order quantity and unit-price limits across warehouses and international suppliers.",
     metrics: [
       {
-        label: "PO Variance Caught",
+        label: "Variance Caught",
         value: "$418K",
-        detail: "Annual recovery per $30M AP",
+        detail: "Annual recovery per $30M",
       },
       {
-        label: "Duplicate Prevention",
+        label: "Duplicate Guard",
         value: "100%",
-        detail: "Org-scoped idempotency keys",
+        detail: "Blocked before payout",
       },
       {
-        label: "AP Team Throughput",
+        label: "Team Throughput",
         value: "4.6x",
-        detail: "Invoices cleared per analyst",
+        detail: "Bills cleared per analyst",
       },
     ],
     workflowHighlight:
-      "PO quantity mismatches automatically quarantine invoices as DISPUTED with vendor debit memos.",
+      "Quantity mismatches automatically hold bills for review and generate vendor dispute notes.",
   },
   {
     id: "saas",
     label: "SaaS Scale-Ups",
-    headline: "Enforce board-ready spend policies & cloud vendor rate caps",
+    headline: "Replace ad-hoc approvals with clear spend controls",
     summary:
-      "Replace ad-hoc Slack approvals with deterministic department thresholds, dual-approver gates, and instant audit trails.",
+      "Set department limits, dual-approver gates, and transparent FX payouts for global contractors.",
     metrics: [
       {
         label: "FX Spread Saved",
         value: "42 bps",
-        detail: "Across EUR & GBP contractors",
+        detail: "Across EUR & GBP payouts",
       },
       {
         label: "Audit Prep Time",
         value: "< 15 min",
-        detail: "Cryptographic hash export",
+        detail: "One-click ledger export",
       },
       {
         label: "Policy Compliance",
         value: "99.9%",
-        detail: "Enforced at API boundary",
+        detail: "Enforced pre-payout",
       },
     ],
     workflowHighlight:
-      "Dual-signature spend policies trigger automatically when vendor invoices exceed department caps.",
+      "Bills exceeding department budgets automatically require finance leadership sign-off.",
   },
   {
     id: "holding",
-    label: "Multi-Entity Holding Groups",
-    headline: "Consolidate subsidiaries on one cryptographic general ledger",
+    label: "Multi-Entity Groups",
+    headline: "Consolidate subsidiaries on one audit-ready ledger",
     summary:
-      "Maintain strict per-entity RBAC isolation while giving group CFOs live treasury visibility and provable intercompany journals.",
+      "Keep strict entity separation while giving group CFOs live cash visibility across every subsidiary.",
     metrics: [
       {
-        label: "Subsidiary Isolation",
-        value: "4-Role RBAC",
-        detail: "Scoped by organizationId",
+        label: "Entity Access",
+        value: "4-Role Control",
+        detail: "Scoped per subsidiary",
       },
       {
-        label: "Ledger Precision",
+        label: "Ledger Accuracy",
         value: "0.00 Drift",
-        detail: "100% BigInt minor-unit math",
+        detail: "Exact-cent accounting",
       },
       {
-        label: "Hash Verification",
-        value: "SHA-256",
-        detail: "Continuous chain integrity",
+        label: "Audit Status",
+        value: "Verified",
+        detail: "Tamper-evident records",
       },
     ],
     workflowHighlight:
-      "Read-only AUDITOR roles verify entity trial balances and hash chains without write privileges.",
+      "External auditors receive read-only access to verified trial balances and approval histories.",
   },
 ];
 
@@ -341,45 +314,45 @@ export const ARCHITECTURE_LAYERS: readonly ArchitectureLayerSpec[] = [
     id: "contracts",
     indexLabel: "01",
     title: "Contracts & POs",
-    subtitle: "3-Way Ingestion & Variance Guard",
+    subtitle: "Rate & Duplicate Protection",
     description:
-      "Every incoming invoice line is checked against contracted rate caps, PO quantities, and organization-scoped idempotency keys before entering approval.",
-    invariant: "CONTRACT_RATE_VIOLATION · 0 DRIFT",
+      "Verify every vendor bill against contracted rate caps and open purchase orders before approval.",
+    invariant: "Rate & Duplicate Guard",
     accentHex: "#f59e0b",
-    sampleCode: "INV-ACME-0084 · Variance +$14,200.00 -> FLAGGED",
+    sampleCode: "INV-0084 · $14,200.00 Variance Flagged",
   },
   {
     id: "policy",
     indexLabel: "02",
-    title: "Spend Policy Engine",
-    subtitle: "Programmable RBAC & Approval Gates",
+    title: "Approval Policies",
+    subtitle: "Department Spend Rules",
     description:
-      "Department thresholds and multi-currency exposure limits enforce single or dual FINANCE_APPROVER sign-off with zero bypass paths.",
-    invariant: "4-ROLE RBAC · ORG-SCOPED",
+      "Route high-value bills through department limits and dual-approver gates with full accountability.",
+    invariant: "Policy Rules Enforced",
     accentHex: "#38bdf8",
-    sampleCode: "Threshold > $25,000.00 -> 2 Approvers Required",
+    sampleCode: "Bills > $25,000.00 · 2 Approvals Required",
   },
   {
     id: "ledger",
     indexLabel: "03",
-    title: "BigInt Double-Entry Ledger",
-    subtitle: "Atomic Minor-Unit Journal Posting",
+    title: "Double-Entry Ledger",
+    subtitle: "Exact-Cent Accounting",
     description:
-      "Approved settlements post balanced debit and credit journal_lines inside a single ACID db.transaction() using strict 64-bit integer minor units.",
-    invariant: "SUM(debitMinor) === SUM(creditMinor)",
+      "Post balanced accounting entries across USD, EUR, GBP, and PKR with zero rounding drift.",
+    invariant: "Always Balanced",
     accentHex: "#10b981",
-    sampleCode: "DR 5000 Freight $12,800.00 / CR 2000 AP $12,800.00",
+    sampleCode: "Freight $12,800.00 · Payables $12,800.00",
   },
   {
     id: "audit",
     indexLabel: "04",
-    title: "SHA-256 Audit Chain",
-    subtitle: "Immutable Cryptographic Proof",
+    title: "Audit Trail",
+    subtitle: "Continuous Audit Readiness",
     description:
-      "Every financial or policy mutation appends a sequential audit_logs row linking prevHash to currentHash, making retroactive tampering mathematically detectable.",
-    invariant: "prevHash -> currentHash · VERIFIED",
+      "Preserve an immutable, time-stamped record of every approval, payout, and policy change.",
+    invariant: "Audit Ready",
     accentHex: "#6366f1",
-    sampleCode: "#1044 · 91b7e503... -> c60e2a8f... [VALID ✓]",
+    sampleCode: "Approval #1044 · Verified Ready for Audit",
   },
 ];
 
@@ -387,40 +360,40 @@ export const SAAS_PLANS: readonly SaasPlanSpec[] = [
   {
     id: "growth",
     name: "Growth",
-    tagline: "Core 3-way AP matching & immutable double-entry ledger",
+    tagline: "Automated 3-way bill matching and balanced ledger",
     monthlyFeeMinor: 150000n,
     spendCeilingLabel: "Up to $750K / mo AP",
-    invoiceCeilingLabel: "Up to 500 invoices / mo",
+    invoiceCeilingLabel: "Up to 500 bills / mo",
     highlights: [
-      "Automated contract, PO & invoice 3-way matching",
-      "BigInt double-entry general ledger & trial balance",
-      "SHA-256 tamper-evident audit chain",
+      "Automated contract and PO matching",
+      "Exact-cent double-entry general ledger",
+      "Tamper-evident approval and payout logs",
     ],
   },
   {
     id: "scale",
     name: "Scale",
-    tagline: "Multi-currency treasury routing & dual-approver controls",
+    tagline: "Multi-currency treasury accounts and dual approvals",
     monthlyFeeMinor: 380000n,
     spendCeilingLabel: "$750K – $3.5M / mo AP",
-    invoiceCeilingLabel: "Up to 2,000 invoices / mo",
+    invoiceCeilingLabel: "Up to 2,000 bills / mo",
     highlights: [
-      "USD, EUR, GBP, PKR, SGD & AED settlement corridors",
-      "Department spend policies & 4-role RBAC",
-      "Idempotent ERP & webhook reconciliation",
+      "USD, EUR, GBP, PKR, SGD & AED settlement rails",
+      "Department spend rules and role controls",
+      "Automated ERP sync and duplicate detection",
     ],
   },
   {
     id: "enterprise",
     name: "Enterprise",
-    tagline: "High-volume global treasury & external auditor portal",
+    tagline: "Multi-entity consolidation and dedicated auditor portal",
     monthlyFeeMinor: 790000n,
     spendCeilingLabel: "$3.5M – $10M+ / mo AP",
-    invoiceCeilingLabel: "Up to 5,000+ invoices / mo",
+    invoiceCeilingLabel: "Up to 5,000+ bills / mo",
     highlights: [
-      "Multi-entity subsidiary consolidation & FX spread desk",
-      "Dedicated auditor cryptographic verification portal",
-      "Custom SLA, SAML SSO & isolated Postgres cluster",
+      "Multi-entity cash runway and FX desk",
+      "Read-only external auditor verification portal",
+      "Custom SLA, SAML SSO, and dedicated support",
     ],
   },
 ];
@@ -434,20 +407,14 @@ export function calculateRoi(inputs: RoiInputs): RoiCalculationResult {
   const monthlyFxVolumeMinor = (monthlySpendMinor * fxShareBps) / 10_000n;
   const annualFxVolumeMinor = monthlyFxVolumeMinor * 12n;
 
-  // 1.18% annual rate overcharges caught via contract rate-cap enforcement
   const rateOverchargesMinor = (annualSpendMinor * 118n) / 10_000n;
-
-  // 0.44% duplicate / PO mismatch blocked + $16.50 automated matching operational cost per invoice
   const duplicateInvoicesMinor =
     (annualSpendMinor * 44n) / 10_000n + monthlyInvoices * 12n * 1_650n;
-
-  // 42 bps institutional FX spread savings on non-USD volume
   const fxSpreadSavingsMinor = (annualFxVolumeMinor * 42n) / 10_000n;
 
   const totalAnnualSavingsMinor =
     rateOverchargesMinor + duplicateInvoicesMinor + fxSpreadSavingsMinor;
 
-  // ~0.28 hours (17 mins) saved per invoice across manual 3-way match, coding & month-end close
   const hoursSavedAnnually = (monthlyInvoices * 12n * 28n) / 100n;
 
   let recommendedPlan = SAAS_PLANS[0];
@@ -484,151 +451,3 @@ export function calculateRoi(inputs: RoiInputs): RoiCalculationResult {
     paybackDays,
   };
 }
-
-export const VAULT_CURRENCY_PROFILES: readonly VaultCurrencyProfile[] = [
-  {
-    code: "USD",
-    label: "US Dollar",
-    vaultName: "Primary Operating Treasury · USD",
-    cardMasked: "•••• •••• •••• 4829",
-    balanceMinor: 148_250_000n,
-    dailyLimitMinor: 25_000_000n,
-    fxSpreadBps: 0,
-    settlementRail: "Fedwire / ACH Same-Day",
-    cardFinishHex: "#181e29",
-    accentHex: "#10b981",
-    activeRule: "Dual FINANCE_APPROVER required > $50,000.00",
-  },
-  {
-    code: "EUR",
-    label: "Euro",
-    vaultName: "Frankfurt SEPA Liquidity Vault · EUR",
-    cardMasked: "•••• •••• •••• 9104",
-    balanceMinor: 64_020_000n,
-    dailyLimitMinor: 15_000_000n,
-    fxSpreadBps: 11,
-    settlementRail: "SEPA Instant · Frankfurt",
-    cardFinishHex: "#152130",
-    accentHex: "#38bdf8",
-    activeRule: "Auto-hedged vs USD base · 11 bps institutional cap",
-  },
-  {
-    code: "GBP",
-    label: "British Pound",
-    vaultName: "London Clearing Treasury · GBP",
-    cardMasked: "•••• •••• •••• 3371",
-    balanceMinor: 31_890_000n,
-    dailyLimitMinor: 10_000_000n,
-    fxSpreadBps: 12,
-    settlementRail: "CHAPS / Faster Payments",
-    cardFinishHex: "#1c1f2b",
-    accentHex: "#818cf8",
-    activeRule: "Customs & Freight MSA cards capped at GBP 75,000.00",
-  },
-  {
-    code: "PKR",
-    label: "Pakistani Rupee",
-    vaultName: "Karachi Maritime Settlement · PKR",
-    cardMasked: "•••• •••• •••• 7742",
-    balanceMinor: 2_450_000_000n,
-    dailyLimitMinor: 400_000_000n,
-    fxSpreadBps: 18,
-    settlementRail: "IBFT / Raast Corporate Rail",
-    cardFinishHex: "#13231d",
-    accentHex: "#34d399",
-    activeRule: "3-Way PO match mandatory prior to PKR disbursement",
-  },
-];
-
-export const PIPELINE_STAGES: readonly PipelineStageSpec[] = [
-  {
-    id: "contract",
-    step: "01",
-    title: "Contract Cap Verification",
-    shortLabel: "Contract Cap",
-    statusLabel: "RATE CAP VERIFIED",
-    statusTone: "amber",
-    latencyMs: "4.2 ms",
-    summary:
-      "Line items on incoming invoice INV-ACME-0042 are parsed into BigInt minor units and checked against the vendor's active Master Services Agreement rate cap.",
-    invariant: "unitPriceMinor <= contract.rateCapMinor",
-    fields: [
-      { key: "Contract Ref", value: "MSA-2026-BLUE-HARBOR" },
-      { key: "Rate Cap", value: "$980.00 / unit" },
-      { key: "Invoice Unit Rate", value: "$980.00 / unit" },
-      { key: "Variance Detected", value: "$0.00 (0.00%)", highlight: true },
-    ],
-  },
-  {
-    id: "po",
-    step: "02",
-    title: "3-Way Purchase Order Match",
-    shortLabel: "PO Match",
-    statusLabel: "3-WAY MATCH OK",
-    statusTone: "emerald",
-    latencyMs: "6.8 ms",
-    summary:
-      "Quantities, line totals, and organization-scoped idempotencyKey are cross-verified against PO-2026-0002 to eliminate duplicate or over-shipped bills.",
-    invariant: "UNIQUE(organizationId, idempotencyKey)",
-    fields: [
-      { key: "Purchase Order", value: "PO-2026-0002" },
-      { key: "PO Approved Ceiling", value: "$19,600.00" },
-      { key: "Invoice Total", value: "$18,450.00" },
-      { key: "Idempotency Key", value: "inv-acme-0042-v1", highlight: true },
-    ],
-  },
-  {
-    id: "policy",
-    step: "03",
-    title: "Programmable Policy Approval",
-    shortLabel: "Policy Approval",
-    statusLabel: "DUAL-SIG APPROVED",
-    statusTone: "emerald",
-    latencyMs: "11.4 ms",
-    summary:
-      "Spend policy engine routes payouts exceeding department thresholds to authorized FINANCE_APPROVER and OWNER roles with zero bypass paths.",
-    invariant: "approvals >= policy.requiredApprovers",
-    fields: [
-      { key: "Policy Rule", value: "Logistics > $10,000.00" },
-      { key: "Required Approvers", value: "2 of 2 Signatures" },
-      { key: "Approver 01", value: "Priya Shah (FINANCE_APPROVER)" },
-      { key: "Approver 02", value: "Morgan Chen (OWNER)", highlight: true },
-    ],
-  },
-  {
-    id: "ledger",
-    step: "04",
-    title: "BigInt Double-Entry Posting",
-    shortLabel: "Double-Entry Post",
-    statusLabel: "BALANCED · COMMITTED",
-    statusTone: "emerald",
-    latencyMs: "8.1 ms",
-    summary:
-      "Inside one atomic db.transaction(), balanced debit and credit journal_lines are posted using strict 64-bit integer minor units.",
-    invariant: "SUM(debitMinor) === SUM(creditMinor)",
-    fields: [
-      { key: "DR 5000 Freight Expense", value: "$18,450.00 (1845000n)" },
-      { key: "CR 2000 Accounts Payable", value: "$18,450.00 (1845000n)" },
-      { key: "Net Trial Balance Drift", value: "$0.00 (0n)", highlight: true },
-      { key: "Journal Entry Ref", value: "JE-2026-0419 · POSTED" },
-    ],
-  },
-  {
-    id: "audit",
-    step: "05",
-    title: "SHA-256 Audit Chain Seal",
-    shortLabel: "SHA-256 Hash",
-    statusLabel: "CHAIN VERIFIED ✓",
-    statusTone: "indigo",
-    latencyMs: "2.3 ms",
-    summary:
-      "An immutable audit_logs row hashes the prior chain digest with the entity diff, proving cryptographic continuity for external auditors.",
-    invariant: "SHA256(seq + prevHash + diffJson) === currentHash",
-    fields: [
-      { key: "Audit Sequence", value: "#1045" },
-      { key: "prevHash", value: "91b7e503...44c8d19e" },
-      { key: "currentHash", value: "d4f81a2c...90e3b71a", highlight: true },
-      { key: "Chain Verification", value: "100% VALID · IMMUTABLE" },
-    ],
-  },
-];

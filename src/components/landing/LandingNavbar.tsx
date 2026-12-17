@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, PanelRight, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Monitor, Moon, PanelRight, Sun } from "lucide-react";
 import { useLenis } from "lenis/react";
-import { type NavThemeMode } from "./types";
+import { type NavThemeMode, type ThemePreference } from "./types";
 
 interface LandingNavbarProps {
   themeMode: NavThemeMode;
+  themePreference: ThemePreference;
+  onCycleThemePreference: () => void;
   onOpenSidebar: () => void;
 }
 
@@ -17,14 +19,26 @@ interface NavLinkItem {
 
 const NAV_LINKS: readonly NavLinkItem[] = [
   { label: "Global Network", href: "#global-network" },
-  { label: "How It Helps", href: "#how-it-helps" },
-  { label: "Treasury Vault", href: "#treasury-vault" },
-  { label: "Platform", href: "#platform" },
+  { label: "Workflows", href: "#how-it-helps" },
+  { label: "Architecture", href: "#platform" },
   { label: "ROI Calculator", href: "#roi-calculator" },
 ];
 
+function ThemeModeIcon({ preference }: { preference: ThemePreference }) {
+  switch (preference) {
+    case "light":
+      return <Sun className="h-3.5 w-3.5 text-amber-500" />;
+    case "dark":
+      return <Moon className="h-3.5 w-3.5 text-emerald-400" />;
+    case "auto":
+      return <Monitor className="h-3.5 w-3.5 text-emerald-500" />;
+  }
+}
+
 export function LandingNavbar({
   themeMode,
+  themePreference,
+  onCycleThemePreference,
   onOpenSidebar,
 }: LandingNavbarProps) {
   const lenis = useLenis();
@@ -38,29 +52,27 @@ export function LandingNavbar({
     const target = document.querySelector(href);
     if (target instanceof HTMLElement && lenis) {
       e.preventDefault();
-      lenis.scrollTo(target, { offset: -64, duration: 1.1 });
+      lenis.scrollTo(target, { offset: -64, duration: 1.05 });
     }
   };
 
   return (
     <header
-      style={{
-        backgroundColor: "var(--vg-nav-bg)",
-        color: "var(--vg-fg)",
-        borderColor: "var(--vg-border)",
-      }}
-      className="sticky top-0 z-50 border-b backdrop-blur-md transition-colors duration-300"
+      className={`sticky top-0 z-50 border-b backdrop-blur-md transition-colors duration-300 ${
+        isLight
+          ? "border-slate-200/90 bg-[#F8FAFC]/88 text-[#090D16]"
+          : "border-white/10 bg-[#06070A]/86 text-[#F8FAFC]"
+      }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link href="/" className="group flex items-center gap-3">
           <div
-            style={{
-              backgroundColor: "var(--vg-card-bg)",
-              borderColor: "var(--vg-border)",
-              color: "var(--vg-fg)",
-            }}
-            className="flex h-8 w-8 items-center justify-center rounded border transition-transform duration-200 group-hover:scale-[1.03]"
+            className={`flex h-8 w-8 items-center justify-center rounded border transition-colors duration-300 ${
+              isLight
+                ? "border-slate-200 bg-white text-[#090D16]"
+                : "border-white/15 bg-[#0E1117] text-[#F8FAFC]"
+            }`}
           >
             <svg
               viewBox="0 0 24 24"
@@ -88,22 +100,22 @@ export function LandingNavbar({
                 Vanguard OS
               </span>
               <span
-                style={{
-                  backgroundColor: "var(--vg-badge-bg)",
-                  color: "var(--vg-badge-fg)",
-                  borderColor: "var(--vg-border)",
-                }}
-                className="hidden items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider sm:inline-flex"
+                className={`hidden items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider sm:inline-flex ${
+                  isLight
+                    ? "border-emerald-600/25 bg-emerald-500/10 text-emerald-700"
+                    : "border-emerald-500/25 bg-emerald-500/10 text-emerald-400"
+                }`}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                Live Ledger
+                Treasury OS
               </span>
             </div>
             <span
-              style={{ color: "var(--vg-muted)" }}
-              className="hidden text-[11px] sm:block"
+              className={`hidden text-[11px] sm:block ${
+                isLight ? "text-[#475569]" : "text-[#94A3B8]"
+              }`}
             >
-              Treasury &amp; Spend OS
+              Spend &amp; AP Control
             </span>
           </div>
         </Link>
@@ -111,39 +123,51 @@ export function LandingNavbar({
         {/* Desktop Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-6 lg:flex"
+          className="hidden items-center gap-7 lg:flex"
         >
           {NAV_LINKS.map((item) => (
             <a
               key={item.href}
               href={item.href}
               onClick={(e) => handleAnchorClick(e, item.href)}
-              style={{ color: "var(--vg-muted)" }}
-              className="text-xs font-medium uppercase tracking-wider transition-opacity hover:opacity-75"
+              className={`text-xs font-medium uppercase tracking-wider transition-colors ${
+                isLight
+                  ? "text-[#475569] hover:text-[#090D16]"
+                  : "text-[#94A3B8] hover:text-[#F8FAFC]"
+              }`}
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        {/* Actions + 3D Sidebar Drawer Trigger */}
-        <div className="flex items-center gap-2.5">
-          <span
-            style={{ color: "var(--vg-muted)" }}
-            className="hidden items-center gap-1.5 font-mono text-[11px] xl:inline-flex"
+        {/* Theme + Menu + Primary CTA */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onCycleThemePreference}
+            title={`Theme mode: ${themePreference} (click to switch)`}
+            aria-label={`Switch theme mode (currently ${themePreference})`}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition-colors duration-200 ${
+              isLight
+                ? "border-slate-200 bg-white text-[#475569] hover:border-slate-300 hover:text-[#090D16]"
+                : "border-white/10 bg-[#0E1117] text-[#94A3B8] hover:border-white/25 hover:text-[#F8FAFC]"
+            }`}
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-            SHA-256
-          </span>
+            <ThemeModeIcon preference={themePreference} />
+            <span className="hidden font-mono uppercase sm:inline">
+              {themePreference === "auto" ? "Auto" : themePreference}
+            </span>
+          </button>
 
           <button
             type="button"
             onClick={onOpenSidebar}
-            aria-label="Open 3D navigation and theme sidebar"
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors duration-200 ${
+            aria-label="Open navigation drawer"
+            className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-200 ${
               isLight
-                ? "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-                : "border-white/15 bg-[#0D1017] text-zinc-200 hover:border-white/30"
+                ? "border-slate-200 bg-white text-[#090D16] hover:border-slate-300"
+                : "border-white/10 bg-[#0E1117] text-[#F8FAFC] hover:border-white/25"
             }`}
           >
             <PanelRight className="h-3.5 w-3.5 text-emerald-500" />
@@ -152,10 +176,10 @@ export function LandingNavbar({
 
           <Link
             href="/ap-reconciliation"
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold tracking-tight transition-colors duration-300 ${
+            className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold tracking-tight transition-colors duration-300 ${
               isLight
-                ? "bg-slate-950 text-white hover:bg-slate-800"
-                : "bg-zinc-100 text-[#050608] hover:bg-white"
+                ? "bg-[#090D16] text-white hover:bg-slate-800"
+                : "bg-[#F8FAFC] text-[#06070A] hover:bg-white"
             }`}
           >
             <span className="hidden sm:inline">Launch Demo Workspace</span>

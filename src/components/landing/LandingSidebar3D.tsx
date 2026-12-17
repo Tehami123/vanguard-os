@@ -36,43 +36,31 @@ const SIDEBAR_LINKS: readonly SidebarLink[] = [
   {
     index: "01",
     label: "Global Settlement Globe",
-    subtitle: "6 multi-currency corridors & live FX nodes",
+    subtitle: "6 currency corridors and live FX settlement",
     href: "#global-network",
   },
   {
     index: "02",
-    label: "Business & CFO Impact",
-    subtitle: "3-way match, FX spread & industry playbooks",
+    label: "Workflows & Savings",
+    subtitle: "Rate protection, FX spreads, and industry playbooks",
     href: "#how-it-helps",
   },
   {
     index: "03",
-    label: "3D Treasury Vault & Cards",
-    subtitle: "USD, EUR, GBP & PKR accounts & metal cards",
-    href: "#treasury-vault",
-  },
-  {
-    index: "04",
-    label: "Reconciliation Pipeline",
-    subtitle: "5-stage contract-to-SHA-256 settlement flow",
-    href: "#reconciliation-pipeline",
-  },
-  {
-    index: "05",
-    label: "4-Layer Architecture Stack",
-    subtitle: "Scroll-exploded deterministic ledger hardware",
+    label: "Platform Architecture",
+    subtitle: "Interactive 4-layer treasury control stack",
     href: "#platform",
   },
   {
-    index: "06",
-    label: "ROI & Leakage Calculator",
-    subtitle: "Model annual AP savings & SaaS tier",
+    index: "04",
+    label: "ROI Calculator",
+    subtitle: "Estimate annual AP recovery and hours saved",
     href: "#roi-calculator",
   },
   {
-    index: "07",
-    label: "Trust & Persistence Invariants",
-    subtitle: "BigInt, multi-tenancy, SHA-256 & idempotency",
+    index: "05",
+    label: "Audit & Controls",
+    subtitle: "Entity permissions and tamper-evident records",
     href: "#trust-invariants",
   },
 ];
@@ -133,12 +121,12 @@ export function LandingSidebar3D({
             className="fixed inset-0 bg-black/60 backdrop-blur-sm"
           />
 
-          {/* 3D Tilting Slide-Over Panel */}
+          {/* Slide-Over Panel */}
           <motion.aside
             initial={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { x: "100%", rotateY: -18, opacity: 0.7 }
+                : { x: "100%", rotateY: -16, opacity: 0.75 }
             }
             animate={
               prefersReducedMotion
@@ -148,14 +136,14 @@ export function LandingSidebar3D({
             exit={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { x: "100%", rotateY: -14, opacity: 0.4 }
+                : { x: "100%", rotateY: -12, opacity: 0.4 }
             }
             transition={{ type: "spring", stiffness: 280, damping: 28 }}
             style={{ transformOrigin: "right center" }}
-            className={`relative z-10 flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l p-6 shadow-2xl ${
+            className={`relative z-10 flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l p-6 shadow-2xl transition-colors duration-300 ${
               isLight
-                ? "border-slate-200 bg-white text-slate-950"
-                : "border-white/10 bg-[#080A0F] text-zinc-100"
+                ? "border-slate-200 bg-white text-[#090D16]"
+                : "border-white/10 bg-[#06070A] text-[#F8FAFC]"
             }`}
           >
             <div>
@@ -173,14 +161,14 @@ export function LandingSidebar3D({
                   />
                   <div>
                     <div className="text-sm font-semibold tracking-tight">
-                      Vanguard OS Index
+                      Vanguard OS
                     </div>
                     <div
                       className={`font-mono text-[10px] uppercase tracking-wider ${
-                        isLight ? "text-slate-500" : "text-zinc-500"
+                        isLight ? "text-[#475569]" : "text-[#94A3B8]"
                       }`}
                     >
-                      Quick Jump &amp; Theme Control
+                      Directory &amp; Appearance
                     </div>
                   </div>
                 </div>
@@ -190,8 +178,8 @@ export function LandingSidebar3D({
                   aria-label="Close navigation drawer"
                   className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
                     isLight
-                      ? "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
-                      : "border-white/10 bg-[#0F131A] text-zinc-300 hover:border-white/25"
+                      ? "border-slate-200 bg-slate-50 text-[#475569] hover:bg-slate-100 hover:text-[#090D16]"
+                      : "border-white/10 bg-[#0E1117] text-[#94A3B8] hover:border-white/25 hover:text-[#F8FAFC]"
                   }`}
                 >
                   <X className="h-4 w-4" />
@@ -203,16 +191,16 @@ export function LandingSidebar3D({
                 className={`mt-5 rounded-xl border p-3.5 ${
                   isLight
                     ? "border-slate-200 bg-slate-50"
-                    : "border-white/10 bg-[#0D1017]"
+                    : "border-white/10 bg-[#0E1117]"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span
                     className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${
-                      isLight ? "text-slate-500" : "text-zinc-400"
+                      isLight ? "text-[#475569]" : "text-[#94A3B8]"
                     }`}
                   >
-                    Surface Theme Mode
+                    Theme Mode
                   </span>
                   <span
                     className={`font-mono text-[10px] tabular-nums ${
@@ -227,7 +215,7 @@ export function LandingSidebar3D({
                   className={`mt-2.5 grid grid-cols-3 gap-1.5 rounded-lg border p-1 ${
                     isLight
                       ? "border-slate-200 bg-white"
-                      : "border-white/10 bg-[#050608]"
+                      : "border-white/10 bg-[#06070A]"
                   }`}
                 >
                   {[
@@ -249,11 +237,11 @@ export function LandingSidebar3D({
                         className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 font-mono text-[11px] font-medium transition-all ${
                           active
                             ? isLight
-                              ? "bg-slate-950 text-white shadow-sm"
-                              : "bg-zinc-100 text-[#050608] shadow-sm"
+                              ? "bg-[#090D16] text-white shadow-sm"
+                              : "bg-[#F8FAFC] text-[#06070A] shadow-sm"
                             : isLight
-                              ? "text-slate-600 hover:text-slate-950"
-                              : "text-zinc-400 hover:text-zinc-100"
+                              ? "text-[#475569] hover:text-[#090D16]"
+                              : "text-[#94A3B8] hover:text-[#F8FAFC]"
                         }`}
                       >
                         <Icon className="h-3 w-3" />
@@ -274,7 +262,7 @@ export function LandingSidebar3D({
                     className={`group flex items-start justify-between rounded-lg border px-3.5 py-2.5 transition-all ${
                       isLight
                         ? "border-transparent hover:border-slate-200 hover:bg-slate-50"
-                        : "border-transparent hover:border-white/10 hover:bg-white/[0.04]"
+                        : "border-transparent hover:border-white/10 hover:bg-[#0E1117]"
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -291,7 +279,7 @@ export function LandingSidebar3D({
                         </div>
                         <div
                           className={`text-[11px] ${
-                            isLight ? "text-slate-500" : "text-zinc-500"
+                            isLight ? "text-[#475569]" : "text-[#94A3B8]"
                           }`}
                         >
                           {item.subtitle}
@@ -300,7 +288,7 @@ export function LandingSidebar3D({
                     </div>
                     <ArrowUpRight
                       className={`mt-1 h-3.5 w-3.5 opacity-40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 ${
-                        isLight ? "text-slate-700" : "text-zinc-300"
+                        isLight ? "text-[#090D16]" : "text-[#F8FAFC]"
                       }`}
                     />
                   </a>
@@ -314,17 +302,21 @@ export function LandingSidebar3D({
                 className={`rounded-xl border p-3.5 ${
                   isLight
                     ? "border-slate-200 bg-slate-50"
-                    : "border-white/10 bg-[#0D1017]"
+                    : "border-white/10 bg-[#0E1117]"
                 }`}
               >
-                <div className="flex items-center justify-between border-b border-current/10 pb-2">
+                <div
+                  className={`flex items-center justify-between border-b pb-2 ${
+                    isLight ? "border-slate-200" : "border-white/10"
+                  }`}
+                >
                   <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-500">
                     <Activity className="h-3 w-3" />
-                    SYSTEM TELEMETRY
+                    PLATFORM STATUS
                   </span>
                   <span
                     className={`font-mono text-[10px] tabular-nums ${
-                      isLight ? "text-slate-500" : "text-zinc-400"
+                      isLight ? "text-[#475569]" : "text-[#94A3B8]"
                     }`}
                   >
                     99.99% UPTIME
@@ -333,13 +325,15 @@ export function LandingSidebar3D({
                 <div className="mt-2.5 grid grid-cols-2 gap-2 font-mono text-[10px] tabular-nums">
                   <div>
                     <span
-                      className={isLight ? "text-slate-500" : "text-zinc-500"}
+                      className={isLight ? "text-[#475569]" : "text-[#94A3B8]"}
                     >
                       LEDGER:{" "}
                     </span>
                     <span
                       className={
-                        isLight ? "font-semibold text-emerald-700" : "text-emerald-400"
+                        isLight
+                          ? "font-semibold text-emerald-700"
+                          : "text-emerald-400"
                       }
                     >
                       BALANCED
@@ -347,29 +341,31 @@ export function LandingSidebar3D({
                   </div>
                   <div>
                     <span
-                      className={isLight ? "text-slate-500" : "text-zinc-500"}
+                      className={isLight ? "text-[#475569]" : "text-[#94A3B8]"}
                     >
                       AUDIT:{" "}
                     </span>
                     <span
                       className={
-                        isLight ? "font-semibold text-emerald-700" : "text-emerald-400"
+                        isLight
+                          ? "font-semibold text-emerald-700"
+                          : "text-emerald-400"
                       }
                     >
-                      SHA-256 OK
+                      VERIFIED
                     </span>
                   </div>
                   <div>
                     <span
-                      className={isLight ? "text-slate-500" : "text-zinc-500"}
+                      className={isLight ? "text-[#475569]" : "text-[#94A3B8]"}
                     >
-                      RAILS:{" "}
+                      CURRENCIES:{" "}
                     </span>
-                    <span className="font-semibold">4 CURRENCIES</span>
+                    <span className="font-semibold">4 ACTIVE</span>
                   </div>
                   <div>
                     <span
-                      className={isLight ? "text-slate-500" : "text-zinc-500"}
+                      className={isLight ? "text-[#475569]" : "text-[#94A3B8]"}
                     >
                       SETTLEMENT:{" "}
                     </span>
@@ -383,8 +379,8 @@ export function LandingSidebar3D({
                 onClick={onClose}
                 className={`inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-xs font-semibold tracking-tight transition-colors ${
                   isLight
-                    ? "bg-slate-950 text-white hover:bg-slate-800"
-                    : "bg-zinc-100 text-[#050608] hover:bg-white"
+                    ? "bg-[#090D16] text-white hover:bg-slate-800"
+                    : "bg-[#F8FAFC] text-[#06070A] hover:bg-white"
                 }`}
               >
                 <ShieldCheck className="h-4 w-4 text-emerald-500" />
