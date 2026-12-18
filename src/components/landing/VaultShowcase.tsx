@@ -47,7 +47,7 @@ export function VaultShowcase() {
           id="treasury-title"
           eyebrow="Multi-currency treasury"
           title="Every currency. One vault."
-          description="Hold, convert, and deploy cash across currencies with live balances and policy-grade control."
+          description="Live balances across every entity and currency."
         />
 
         <div className="mt-14 grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
@@ -64,7 +64,7 @@ export function VaultShowcase() {
           </Reveal>
 
           <Reveal delay={0.1} className="flex flex-col gap-5">
-            <div role="tablist" aria-label="Currency accounts" className="grid grid-cols-4 gap-1 rounded-full border border-white/10 bg-[#0C0F16]/80 p-1">
+            <div role="tablist" aria-label="Currency accounts" className="grid grid-cols-4 gap-1 rounded-full border border-white/[0.08] bg-[#0B0F17]/80 p-1">
               {CURRENCY_ACCOUNTS.map((entry) => {
                 const isActive = entry.code === activeCode;
                 return (
@@ -85,7 +85,7 @@ export function VaultShowcase() {
                         transition={{ type: "spring", stiffness: 380, damping: 32 }}
                       />
                     )}
-                    <span className={`relative ${isActive ? "text-[#050608]" : "text-[#94A3B8] hover:text-[#F8FAFC]"}`}>{entry.code}</span>
+                    <span className={`relative ${isActive ? "text-[#05070B]" : "text-[#94A3B8] hover:text-[#F8FAFC]"}`}>{entry.code}</span>
                   </button>
                 );
               })}
@@ -136,7 +136,7 @@ export function VaultShowcase() {
                       </div>
                     </div>
 
-                    <dl className="grid grid-cols-3 gap-4 border-t border-white/10 pt-5">
+                    <dl className="grid grid-cols-3 gap-4 border-t border-white/[0.08] pt-5">
                       <div className="flex flex-col gap-1">
                         <dt className="text-xs text-[#94A3B8]">USD equivalent</dt>
                         <dd className="font-mono text-sm tabular-nums text-[#F8FAFC]">{usdCompact.format(account.balance * account.usdRate)}</dd>

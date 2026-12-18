@@ -34,17 +34,17 @@ export function ClosingSection() {
       <section aria-labelledby="cta-title" className="px-5 py-24 md:px-8 md:py-32">
         <Reveal className="mx-auto max-w-7xl">
           <div className="rounded-3xl bg-gradient-to-r from-[#06B6D4]/40 via-white/10 to-[#10B981]/40 p-px">
-            <div className="relative flex flex-col items-center gap-8 overflow-hidden rounded-3xl bg-[#0C0F16] px-6 py-20 text-center md:py-24">
+            <div className="relative flex flex-col items-center gap-8 overflow-hidden rounded-3xl bg-[#0B0F17] px-6 py-20 text-center md:py-24">
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_80%_at_50%_0%,rgba(16,185,129,0.12),transparent_70%)]" />
               <h2 id="cta-title" className="relative text-balance text-4xl font-semibold tracking-tight text-[#F8FAFC] md:text-6xl">
                 Run finance like a flagship.
               </h2>
               <p className="relative max-w-md text-pretty text-lg leading-relaxed text-[#94A3B8]">
-                Explore the live workspace with real invoices, real policies, real control.
+                Real invoices. Real policies. Real control.
               </p>
               <Link
                 href="/ap-reconciliation"
-                className="group relative inline-flex items-center gap-2 rounded-full bg-[#F8FAFC] px-7 py-3.5 text-sm font-medium text-[#050608] shadow-[0_0_50px_-10px_rgba(16,185,129,0.6)] transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0C0F16]"
+                className="group relative inline-flex items-center gap-2 rounded-full bg-[#F8FAFC] px-7 py-3.5 text-sm font-medium text-[#05070B] shadow-[0_0_50px_-10px_rgba(16,185,129,0.6)] transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0F17]"
               >
                 Launch Demo Workspace
                 <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -54,7 +54,7 @@ export function ClosingSection() {
         </Reveal>
       </section>
 
-      <footer className="border-t border-white/10">
+      <footer className="border-t border-white/[0.08]">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-3 md:px-8">
           <div className="flex flex-col gap-3">
             <span className="text-sm font-semibold text-[#F8FAFC]">

@@ -5,7 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import { MathUtils, type Group, type Mesh, type MeshPhysicalMaterial } from "three";
 import { CURRENCY_ACCOUNTS, type CurrencyCode } from "./data";
-import { FresnelShell, StudioLighting, wrapToNearest } from "./scenePrimitives";
+import { FresnelShell, Halo, ScrollRig, StudioLighting, wrapToNearest } from "./scenePrimitives";
 
 const NODE_ORBIT = 2.15;
 
@@ -112,7 +112,7 @@ function CurrencyNode({ code, angle, isActive, reducedMotion }: CurrencyNodeProp
           <octahedronGeometry args={[0.26, 0]} />
           <meshPhysicalMaterial
             ref={materialRef}
-            color="#0C0F16"
+            color="#0B0F17"
             emissive={isActive ? "#10B981" : "#06B6D4"}
             emissiveIntensity={0.12}
             metalness={0.2}
@@ -132,7 +132,7 @@ function CurrencyNode({ code, angle, isActive, reducedMotion }: CurrencyNodeProp
         <span
           aria-hidden="true"
           className={`rounded-full border px-2 py-0.5 font-mono text-[11px] tabular-nums tracking-wider backdrop-blur-md transition-colors duration-500 ${
-            isActive ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-200" : "border-white/10 bg-[#0C0F16]/70 text-[#94A3B8]"
+            isActive ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-200" : "border-white/[0.08] bg-[#0B0F17]/70 text-[#94A3B8]"
           }`}
         >
           {code}
@@ -216,7 +216,11 @@ export function VaultSculpture3D({ active, reducedMotion, activeCurrency }: Vaul
       style={{ touchAction: "pan-y" }}
     >
       <StudioLighting />
-      <VaultRig reducedMotion={reducedMotion} activeCurrency={activeCurrency} isRunning={isRunning} />
+      <ScrollRig reducedMotion={reducedMotion} yaw={0.5} pitch={0.18} lift={0.3}>
+        <Halo color="#10B981" scale={4.6} opacity={0.26} position={[0, 0, -1.6]} />
+        <Halo color="#06B6D4" scale={7.5} opacity={0.1} position={[0, 0.2, -2.4]} />
+        <VaultRig reducedMotion={reducedMotion} activeCurrency={activeCurrency} isRunning={isRunning} />
+      </ScrollRig>
     </Canvas>
   );
 }

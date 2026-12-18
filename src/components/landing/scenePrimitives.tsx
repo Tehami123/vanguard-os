@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
-import { AdditiveBlending, Color, FrontSide } from "three";
+import { AdditiveBlending, BackSide, CanvasTexture, Color, FrontSide, MathUtils, type Group } from "three";
 
 const fresnelVertex = /* glsl */ `
   varying vec3 vNormal;
@@ -32,6 +33,7 @@ interface FresnelShellProps {
   color: string;
   power?: number;
   intensity?: number;
+  atmosphere?: boolean;
 }
 
 export function FresnelShell({
@@ -39,6 +41,7 @@ export function FresnelShell({
   color,
   power = 3,
   intensity = 1,
+  atmosphere = false,
 }: FresnelShellProps) {
   const uniforms = useMemo(
     () => ({
@@ -58,7 +61,7 @@ export function FresnelShell({
         uniforms={uniforms}
         transparent
         depthWrite={false}
-        side={FrontSide}
+        side={atmosphere ? BackSide : FrontSide}
         blending={AdditiveBlending}
       />
     </mesh>
@@ -79,6 +82,73 @@ export function StudioLighting() {
         <Lightformer form="ring" intensity={1.4} position={[0, -5, 3]} scale={4} color="#10B981" />
       </Environment>
     </>
+  );
+}
+
+interface ScrollRigProps {
+  children: ReactNode;
+  reducedMotion: boolean;
+  yaw?: number;
+  pitch?: number;
+  lift?: number;
+}
+
+export function ScrollRig({ children, reducedMotion, yaw = 0.35, pitch = 0.12, lift = 0.25 }: ScrollRigProps) {
+  const groupRef = useRef<Group | null>(null);
+  const element = useThree((state) => state.gl.domElement);
+
+  useFrame((_, delta) => {
+    const group = groupRef.current;
+    if (!group || reducedMotion) return;
+    const rect = element.getBoundingClientRect();
+    const viewport = window.innerHeight || 1;
+    const progress = MathUtils.clamp((rect.top + rect.height / 2 - viewport / 2) / viewport, -1, 1);
+    const step = Math.min(delta, 1 / 30);
+    group.rotation.y = MathUtils.damp(group.rotation.y, progress * yaw, 3, step);
+    group.rotation.x = MathUtils.damp(group.rotation.x, progress * pitch, 3, step);
+    group.position.y = MathUtils.damp(group.position.y, progress * lift, 3, step);
+  });
+
+  return <group ref={groupRef}>{children}</group>;
+}
+
+interface HaloProps {
+  color: string;
+  scale: number;
+  opacity?: number;
+  position?: [number, number, number];
+}
+
+export function Halo({ color, scale, opacity = 0.5, position = [0, 0, -1.2] }: HaloProps) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 256;
+    const context = canvas.getContext("2d");
+    if (context) {
+      const gradient = context.createRadialGradient(128, 128, 0, 128, 128, 128);
+      gradient.addColorStop(0, "rgba(255,255,255,1)");
+      gradient.addColorStop(0.35, "rgba(255,255,255,0.35)");
+      gradient.addColorStop(1, "rgba(255,255,255,0)");
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, 256, 256);
+    }
+    return new CanvasTexture(canvas);
+  }, []);
+
+  useEffect(() => () => texture.dispose(), [texture]);
+
+  return (
+    <sprite position={position} scale={[scale, scale, 1]}>
+      <spriteMaterial
+        map={texture}
+        color={color}
+        transparent
+        opacity={opacity}
+        depthWrite={false}
+        blending={AdditiveBlending}
+      />
+    </sprite>
   );
 }
 

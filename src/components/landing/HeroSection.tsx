@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from "rea
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Radio } from "lucide-react";
-import { TREASURY_HUBS, integerFormat, usdCompact, type HubId } from "./data";
+import { CURRENCY_ACCOUNTS, TREASURY_HUBS, integerFormat, usdCompact, type HubId } from "./data";
 import type { GlobeInteraction } from "./OrbitalGlobeScene";
 import { SceneFrame } from "./SceneFrame";
 import { useAnchorScroll } from "./LandingNavbar";
@@ -18,17 +18,18 @@ const OrbitalGlobeScene = dynamic(
 function GlobeFallback() {
   return (
     <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
-      <div className="relative aspect-square w-[58%] rounded-full border border-white/10 bg-[radial-gradient(circle_at_35%_30%,#1E2530,#0C0F16_55%,#050608)] shadow-[0_0_80px_-10px_rgba(6,182,212,0.35)]">
+      <div className="relative aspect-square w-[58%] rounded-full border border-white/[0.08] bg-[radial-gradient(circle_at_35%_30%,#1E2530,#0B0F17_55%,#05070B)] shadow-[0_0_80px_-10px_rgba(6,182,212,0.35)]">
         <div className="absolute -inset-[18%] rounded-full border border-[#06B6D4]/20 [transform:rotateX(70deg)]" />
-        <div className="absolute -inset-[30%] rounded-full border border-white/10 [transform:rotateX(74deg)_rotateZ(20deg)]" />
+        <div className="absolute -inset-[30%] rounded-full border border-white/[0.08] [transform:rotateX(74deg)_rotateZ(20deg)]" />
       </div>
     </div>
   );
 }
 
-const KPI_PILLS = [
-  { value: "$4.2B+", label: "Processed", position: "left-2 top-10 md:left-4" },
-  { value: "99.4%", label: "Auto-Matched", position: "right-2 bottom-24 md:right-6 md:bottom-28" },
+const TELEMETRY = [
+  { value: "$4.2B+", label: "Volume", dot: "bg-[#06B6D4]" },
+  { value: "99.4%", label: "Matched", dot: "bg-[#10B981]" },
+  { value: `${CURRENCY_ACCOUNTS.length}`, label: "Currencies", dot: "bg-[#CBD5E1]" },
 ] as const;
 
 export function HeroSection() {
@@ -90,7 +91,7 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0C0F16]/80 px-3 py-1.5 text-xs text-[#94A3B8] backdrop-blur"
+            className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#0B0F17]/80 px-3 py-1.5 text-xs text-[#94A3B8] backdrop-blur"
           >
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#10B981] opacity-60 motion-reduce:animate-none" />
@@ -116,7 +117,7 @@ export function HeroSection() {
             transition={{ duration: 0.9, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
             className="max-w-lg text-pretty text-lg leading-relaxed text-[#94A3B8]"
           >
-            One operating system for corporate spend, invoice matching, and global treasury — every payment verified before release.
+            Spend, invoice matching, and global treasury, verified before release.
           </motion.p>
 
           <motion.div
@@ -127,7 +128,7 @@ export function HeroSection() {
           >
             <Link
               href="/ap-reconciliation"
-              className="group inline-flex items-center gap-2 rounded-full bg-[#F8FAFC] px-6 py-3 text-sm font-medium text-[#050608] shadow-[0_0_40px_-8px_rgba(248,250,252,0.5)] transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050608]"
+              className="group inline-flex items-center gap-2 rounded-full bg-[#F8FAFC] px-6 py-3 text-sm font-medium text-[#05070B] shadow-[0_0_40px_-8px_rgba(248,250,252,0.5)] transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05070B]"
             >
               Launch Demo Workspace
               <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -140,6 +141,24 @@ export function HeroSection() {
               Explore Platform
             </a>
           </motion.div>
+
+          <motion.dl
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.34, ease: [0.16, 1, 0.3, 1] }}
+            aria-label="Live platform telemetry"
+            className="mt-2 grid w-full max-w-lg grid-cols-3 divide-x divide-white/[0.08] rounded-2xl border border-white/[0.08] bg-[#0B0F17]/70 backdrop-blur-xl"
+          >
+            {TELEMETRY.map((item) => (
+              <div key={item.label} className="flex flex-col gap-1 px-4 py-3.5">
+                <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-[#64748B]">
+                  <span aria-hidden="true" className={`size-1.5 rounded-full ${item.dot}`} />
+                  {item.label}
+                </dt>
+                <dd className="font-mono text-lg font-medium tabular-nums text-[#F8FAFC] md:text-xl">{item.value}</dd>
+              </div>
+            ))}
+          </motion.dl>
         </div>
 
         <div className="relative">
@@ -165,22 +184,9 @@ export function HeroSection() {
               )}
             </SceneFrame>
 
-            {KPI_PILLS.map((pill, index) => (
-              <motion.div
-                key={pill.label}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.5 + index * 0.15 }}
-                className={`pointer-events-none absolute ${pill.position} flex items-baseline gap-2 rounded-full border border-white/10 bg-[#0C0F16]/70 px-4 py-2 shadow-[0_8px_32px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl`}
-              >
-                <span className="font-mono text-sm font-medium tabular-nums text-[#F8FAFC]">{pill.value}</span>
-                <span className="text-xs text-[#94A3B8]">{pill.label}</span>
-              </motion.div>
-            ))}
-
             <div
               aria-live="polite"
-              className="pointer-events-none absolute bottom-2 left-2 w-60 rounded-2xl border border-white/10 bg-[#0C0F16]/75 p-4 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl md:left-6"
+              className="pointer-events-none absolute bottom-2 left-0 w-56 rounded-2xl sm:w-60 border border-white/[0.08] bg-[#0B0F17]/75 p-4 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl md:left-6"
             >
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-[#06B6D4]">
@@ -231,7 +237,7 @@ export function HeroSection() {
                   className={`rounded-full border px-3 py-1.5 font-mono text-xs tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#06B6D4] ${
                     isActive
                       ? "border-[#10B981]/40 bg-[#10B981]/10 text-[#6EE7B7]"
-                      : "border-white/10 bg-[#0C0F16]/60 text-[#94A3B8] hover:border-white/20 hover:text-[#F8FAFC]"
+                      : "border-white/[0.08] bg-[#0B0F17]/60 text-[#94A3B8] hover:border-white/20 hover:text-[#F8FAFC]"
                   }`}
                 >
                   {entry.id}

@@ -38,14 +38,14 @@ export function ReconciliationPreview() {
           id="recon-title"
           eyebrow="Accounts payable"
           title="Every invoice checked. Automatically."
-          description="Orders, receipts, and invoices reconciled in seconds. Only exceptions reach your team."
+          description="Three-way match in seconds. Only exceptions reach you."
           align="center"
         />
 
         <Reveal className="mt-14">
           <SpotlightCard glow="cyan" className="shadow-[0_40px_120px_-40px_rgba(6,182,212,0.25)]">
             <div className="grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]">
-              <div className="flex flex-col gap-2 border-b border-white/10 p-4 md:p-6 lg:border-b-0 lg:border-r">
+              <div className="flex flex-col gap-2 border-b border-white/[0.08] p-4 md:p-6 lg:border-b-0 lg:border-r">
                 <div className="flex items-center justify-between px-2 pb-2">
                   <span className="font-mono text-[11px] uppercase tracking-widest text-[#94A3B8]">Inbox · Today</span>
                   <span className="font-mono text-[11px] tabular-nums text-[#94A3B8]">3 of 1,284</span>
@@ -123,7 +123,7 @@ export function ReconciliationPreview() {
 
                     <ul className="grid gap-2 sm:grid-cols-3">
                       {invoice.checks.map((check) => (
-                        <li key={check.label} className="flex flex-col gap-2 rounded-xl border border-white/10 bg-[#050608]/60 p-3">
+                        <li key={check.label} className="flex flex-col gap-2 rounded-xl border border-white/[0.08] bg-[#05070B]/60 p-3">
                           <span className="flex items-center justify-between text-xs text-[#94A3B8]">
                             {check.label}
                             <span
@@ -140,7 +140,7 @@ export function ReconciliationPreview() {
                       ))}
                     </ul>
 
-                    <div className="flex flex-wrap items-end justify-between gap-4 border-t border-white/10 pt-5">
+                    <div className="flex flex-wrap items-end justify-between gap-4 border-t border-white/[0.08] pt-5">
                       <div className="flex flex-col gap-1">
                         <span className="text-xs text-[#94A3B8]">
                           {invoice.status === "blocked" ? "Amount protected" : "Variance"}

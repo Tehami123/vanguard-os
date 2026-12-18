@@ -4,7 +4,7 @@ import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Edges } from "@react-three/drei";
 import { CatmullRomCurve3, Color, MathUtils, Vector3, type Group, type Mesh, type MeshBasicMaterial } from "three";
-import { StudioLighting } from "./scenePrimitives";
+import { Halo, ScrollRig, StudioLighting } from "./scenePrimitives";
 
 export type FlowStage = "intake" | "policy" | "ledger";
 
@@ -69,7 +69,7 @@ function Ribbon({ spec, reducedMotion }: { spec: RibbonSpec; reducedMotion: bool
     <group>
       <mesh>
         <tubeGeometry args={[spec.curve, 240, 0.018, 10, false]} />
-        <meshPhysicalMaterial color="#0C0F16" emissive="#06B6D4" emissiveIntensity={0.35} metalness={0.8} roughness={0.25} transparent opacity={0.85} />
+        <meshPhysicalMaterial color="#0B0F17" emissive="#06B6D4" emissiveIntensity={0.35} metalness={0.8} roughness={0.25} transparent opacity={0.85} />
       </mesh>
       <mesh>
         <tubeGeometry args={[spec.curve, 240, 0.05, 10, false]} />
@@ -137,7 +137,7 @@ function PolicyPrism({ isActive, reducedMotion }: { isActive: boolean; reducedMo
       <mesh ref={prismRef}>
         <cylinderGeometry args={[0.78, 0.78, 1.5, 3, 1]} />
         <meshPhysicalMaterial
-          color="#0C0F16"
+          color="#0B0F17"
           metalness={0.1}
           roughness={0.04}
           clearcoat={1}
@@ -210,7 +210,11 @@ export function FlowPrism3D({ active, reducedMotion, activeStage }: FlowPrismPro
       style={{ touchAction: "pan-y" }}
     >
       <StudioLighting />
-      <FlowRig reducedMotion={reducedMotion} activeStage={activeStage} />
+      <ScrollRig reducedMotion={reducedMotion} yaw={0.22} pitch={0.08} lift={0.15}>
+        <Halo color="#06B6D4" scale={5} opacity={0.2} position={[0, 0, -1.8]} />
+        <Halo color="#10B981" scale={3.2} opacity={0.14} position={[2.6, 0, -1.6]} />
+        <FlowRig reducedMotion={reducedMotion} activeStage={activeStage} />
+      </ScrollRig>
     </Canvas>
   );
 }

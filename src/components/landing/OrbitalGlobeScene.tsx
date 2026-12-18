@@ -13,7 +13,7 @@ import {
   type MeshBasicMaterial,
 } from "three";
 import { HUB_ROUTES, TREASURY_HUBS, type HubId } from "./data";
-import { FresnelShell, StudioLighting, wrapToNearest } from "./scenePrimitives";
+import { FresnelShell, Halo, ScrollRig, StudioLighting, wrapToNearest } from "./scenePrimitives";
 
 const GLOBE_RADIUS = 1.55;
 const DOT_COUNT = 2200;
@@ -282,7 +282,7 @@ function GlobeRig({ reducedMotion, activeHub, focusToken, interactionRef, onHubH
       <group ref={spinRef} rotation={[0, INITIAL_ROTATION, 0]}>
         <mesh>
           <sphereGeometry args={[GLOBE_RADIUS, 96, 96]} />
-          <meshPhysicalMaterial color="#0C0F16" metalness={0.92} roughness={0.32} clearcoat={1} clearcoatRoughness={0.25} />
+          <meshPhysicalMaterial color="#0B0F17" metalness={0.92} roughness={0.32} clearcoat={1} clearcoatRoughness={0.25} />
         </mesh>
         <mesh>
           <icosahedronGeometry args={[GLOBE_RADIUS * 1.012, 4]} />
@@ -346,7 +346,12 @@ export function OrbitalGlobeScene({ active, reducedMotion, ...rest }: OrbitalGlo
       style={{ touchAction: "pan-y" }}
     >
       <StudioLighting />
-      <GlobeRig {...rest} reducedMotion={reducedMotion} isRunning={isRunning} />
+      <ScrollRig reducedMotion={reducedMotion} yaw={0.4} pitch={0.1} lift={0.2}>
+        <Halo color="#06B6D4" scale={6.2} opacity={0.22} />
+        <Halo color="#10B981" scale={3.4} opacity={0.12} position={[0.9, -0.8, -1.4]} />
+        <FresnelShell radius={GLOBE_RADIUS * 1.32} color="#22D3EE" power={2.4} intensity={0.55} atmosphere />
+        <GlobeRig {...rest} reducedMotion={reducedMotion} isRunning={isRunning} />
+      </ScrollRig>
     </Canvas>
   );
 }

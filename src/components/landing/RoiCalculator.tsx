@@ -77,13 +77,13 @@ export function RoiCalculator() {
           id="roi-title"
           eyebrow="Return on investment"
           title="See what you're leaving on the table."
-          description="Adjust your volume. Watch the savings compound."
+          description="Drag the sliders. Watch savings compound."
         />
 
         <Reveal className="mt-14">
           <SpotlightCard glow="emerald">
             <div className="grid lg:grid-cols-2">
-              <div className="flex flex-col gap-10 border-b border-white/10 p-6 md:p-10 lg:border-b-0 lg:border-r">
+              <div className="flex flex-col gap-10 border-b border-white/[0.08] p-6 md:p-10 lg:border-b-0 lg:border-r">
                 <RoiSlider
                   label="Monthly AP Spend"
                   value={monthlySpend}
@@ -118,7 +118,7 @@ export function RoiCalculator() {
                 </div>
                 <dl className="grid grid-cols-2 gap-4">
                   {results.map((result) => (
-                    <div key={result.label} className="flex flex-col gap-1 rounded-xl border border-white/10 bg-[#050608]/60 p-4">
+                    <div key={result.label} className="flex flex-col gap-1 rounded-xl border border-white/[0.08] bg-[#05070B]/60 p-4">
                       <dt className="text-xs text-[#94A3B8]">{result.label}</dt>
                       <dd className="font-mono text-xl tabular-nums text-[#F8FAFC]">{result.value}</dd>
                       <dd className="text-[11px] text-[#64748B]">{result.sub}</dd>

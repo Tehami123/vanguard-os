@@ -16,7 +16,7 @@ function FlowFallback() {
   return (
     <div aria-hidden="true" className="absolute inset-0 flex items-center justify-between px-[12%]">
       {[0, 1, 2].map((index) => (
-        <span key={index} className="size-16 rounded-full border border-[#06B6D4]/30 bg-[#0C0F16] shadow-[0_0_40px_-10px_rgba(6,182,212,0.6)]" />
+        <span key={index} className="size-16 rounded-full border border-[#06B6D4]/30 bg-[#0B0F17] shadow-[0_0_40px_-10px_rgba(6,182,212,0.6)]" />
       ))}
     </div>
   );
@@ -63,7 +63,7 @@ export function FlowSection() {
           id="workflow-title"
           eyebrow="Workflow"
           title="From inbox to ledger, untouched."
-          description="Spend flows through one controlled path. Exceptions surface. Everything else just clears."
+          description="One controlled path. Exceptions surface. The rest clears."
         />
 
         <Reveal className="mt-12">
@@ -89,7 +89,7 @@ export function FlowSection() {
                   onPointerEnter={() => setActiveStage(stage.id)}
                   onFocus={() => setActiveStage(stage.id)}
                   className={`flex w-full flex-col gap-3 rounded-2xl border p-5 text-left backdrop-blur-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#06B6D4] ${
-                    isActive ? "border-[#06B6D4]/35 bg-[#06B6D4]/[0.06]" : "border-white/10 bg-[#0C0F16]/70 hover:border-white/20"
+                    isActive ? "border-[#06B6D4]/35 bg-[#06B6D4]/[0.06]" : "border-white/[0.08] bg-[#0B0F17]/70 hover:border-white/20"
                   }`}
                 >
                   <span className="flex items-center justify-between">
@@ -113,7 +113,7 @@ export function FlowSection() {
               <Reveal key={feature.title} delay={index * 0.08} className={feature.span}>
                 <SpotlightCard glow={feature.glow} className="h-full p-7 md:p-8">
                   <div className="flex h-full flex-col gap-10">
-                    <span className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-b from-[#1E2530] to-[#0C0F16]">
+                    <span className="flex size-11 items-center justify-center rounded-xl border border-white/[0.08] bg-gradient-to-b from-[#1E2530] to-[#0B0F17]">
                       <Icon aria-hidden="true" className="size-5 text-[#F8FAFC]" />
                     </span>
                     <div className="flex flex-col gap-2">

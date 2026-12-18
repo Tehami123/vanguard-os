@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { motion } from "framer-motion";
 
 interface SpotlightCardProps {
@@ -17,20 +17,42 @@ const GLOW_COLORS: Record<NonNullable<SpotlightCardProps["glow"]>, string> = {
 
 export function SpotlightCard({ children, className, glow = "silver" }: SpotlightCardProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const target = useRef({ x: 0, y: 0 });
+  const current = useRef({ x: 0, y: 0 });
+  const frame = useRef(0);
 
-  const handlePointerMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  const tick = useCallback(() => {
     const node = cardRef.current;
     if (!node) return;
-    const rect = node.getBoundingClientRect();
-    node.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-    node.style.setProperty("--my", `${event.clientY - rect.top}px`);
+    current.current.x += (target.current.x - current.current.x) * 0.18;
+    current.current.y += (target.current.y - current.current.y) * 0.18;
+    node.style.setProperty("--mx", `${current.current.x.toFixed(1)}px`);
+    node.style.setProperty("--my", `${current.current.y.toFixed(1)}px`);
+    const settled =
+      Math.abs(target.current.x - current.current.x) < 0.3 && Math.abs(target.current.y - current.current.y) < 0.3;
+    frame.current = settled ? 0 : requestAnimationFrame(tick);
   }, []);
+
+  const track = useCallback(
+    (event: PointerEvent<HTMLDivElement>, snap: boolean) => {
+      const node = cardRef.current;
+      if (!node || event.pointerType !== "mouse") return;
+      const rect = node.getBoundingClientRect();
+      target.current = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      if (snap) current.current = { ...target.current };
+      if (!frame.current) frame.current = requestAnimationFrame(tick);
+    },
+    [tick],
+  );
 
   return (
     <div
       ref={cardRef}
-      onPointerMove={handlePointerMove}
-      className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-[#0C0F16]/80 backdrop-blur-xl ${className ?? ""}`}
+      onPointerEnter={(event) => track(event, true)}
+      onPointerMove={(event) => track(event, false)}
+      className={`group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0F17]/85 shadow-[inset_0_1px_0_rgba(248,250,252,0.04)] backdrop-blur-xl transition-colors duration-500 hover:border-white/[0.14] ${className ?? ""}`}
     >
       <div
         aria-hidden="true"
